@@ -24,3 +24,17 @@ clean-media = { cmd = "make clean", cwd = "docs/media/dot", description = "Remov
 build = { cmd = "quarto render", cwd = "docs", depends-on = ["build-media"], description = "Render the Quarto website to docs/_site" }
 preview = { cmd = "bash -c 'exec quarto preview docs ${QUARTO_ARGS---no-serve --no-browser --no-navigate}'", depends-on = ["build-media"], description = "Re-render what you save into the output directory; QUARTO_ARGS (default: --no-serve --no-browser --no-navigate) replaces the flags, empty for quarto's own server" }
 clean = { cmd = "rm -rf _site .quarto", cwd = "docs", depends-on = ["clean-media"], description = "Remove all generated files (Quarto output and cache, rendered diagrams)" }
+
+# para.site's build of the site (its port from Quarto), in docs/: `pixi run -e para para-build`
+[feature.para.dependencies]
+# the pandoc Quarto 1.11.9 runs, so that the two builds compare
+pandoc = "==3.10"
+
+[feature.para.pypi-dependencies]
+pandoc-para = { version = "==0.3.0", extras = ["search"] }
+
+[feature.para.tasks]
+para-build = { cmd = "parasite", cwd = "docs", depends-on = ["build-media"], description = "Render the site in docs/ with para.site, with its diagrams, to docs/output/" }
+
+[environments]
+para = ["para"]
