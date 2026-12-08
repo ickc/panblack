@@ -31,10 +31,10 @@ clean = { cmd = "rm -rf _site .quarto", cwd = "docs", depends-on = ["clean-media
 pandoc = "==3.10"
 
 [feature.para.pypi-dependencies]
-pandoc-para = { version = "==0.3.0", extras = ["search"] }
+pandoc-para = { version = "==0.4.0", extras = ["search"] }
 
 [feature.para.tasks]
-para-build = { cmd = "parasite", cwd = "docs", depends-on = ["build-media"], description = "Render the site in docs/ with para.site, with its diagrams, to docs/output/" }
+para-build = { cmd = "parasite -o output", cwd = "docs", depends-on = ["build-media"], description = "Render the site in docs/ with para.site, with its diagrams, to docs/output/" }
 
 [environments]
 para = ["para"]
