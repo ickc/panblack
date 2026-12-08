@@ -1,0 +1,254 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "panblack",
+    "section": "",
+    "text": "panblack is an opinionated formatter for markdown and Jupyter notebooks, in the spirit of black. It formats with pandoc itself, and writes a file only if pandoc converts the formatted file exactly as it converted the original:\n\npandoc can rewrite markdown into markdown, but it is a converter, not a formatter: its reader keeps only what its own model of a document can hold, so a round trip can lose things. panblack makes it safe by judging the result rather than the round trip. If your markdown becomes html and LaTeX, the formatted markdown must give the same html and the same LaTeX, or panblack leaves the file alone. Core philosophy explains the idea in three pictures.\n\nIs it for you?\npanblack fits if:\n\nyou write pandoc markdown, CommonMark, GFM or Jupyter notebooks, and\nyou convert them with pandoc, and\nyou want one consistent style across a project, enforced in CI or pre-commit, without worrying that formatting changes your output.\n\nIt isn’t for you if something other than pandoc renders your sources (GitHub, MkDocs, JupyterLab, …): panblack can only promise what pandoc sees. Use a formatter built on the same parser as your renderer instead. The same goes for sources that a framework preprocesses before pandoc, such as Quarto or Hugo shortcodes and Liquid or Jinja templates: panblack doesn’t understand that syntax, and escapes it (Preprocessor syntax).\n\n\nQuick start\npanblack init &gt; .panblack.yaml   # the recommended settings for markdown\npanblack --diff                  # see what would change, write nothing\npanblack                         # format the files the config covers\npanblack --check                 # in CI: exit 1 if a file would change\npanblack is one static binary with pandoc inside, so its output depends only on the panblack version. Binaries for Linux, macOS, Windows and WASI are attached to each GitHub release; 1.0 is not released yet, so for now build it from source (see Development). The Python 0.x’s last release is v0.2.0.\n\n\nWhere next\n\nCore philosophy: what panblack guarantees, and why that makes pandoc usable as a formatter.\nFormatting markdown: the recommended settings for pandoc markdown, CommonMark and GFM, and what each is for.\nFormatting notebooks: markdown cells, jupytext pairs, and code cells with ruff.\nConfiguration and CLI: the config file, the command line, the cache, and the wasm builds.\nMigrating from 0.x: from pyproject.toml to .panblack.yaml.\nFor working on panblack itself: Development and the design notes."
+  },
+  {
+    "objectID": "guide/notebooks.html",
+    "href": "guide/notebooks.html",
+    "title": "Formatting notebooks",
+    "section": "",
+    "text": "Notebook users mostly edit the .ipynb in JupyterLab, so the notebook is the source, and a paired text file (if any) is a view of it. The recommended workflow is therefore: panblack formats the notebook’s markdown cells, and a hook runs jupytext --sync, which writes the text side and formats the code cells with ruff on the way:\n- paths: [notebooks]\n  exts: [ipynb]\n  excludes: ['.ipynb_checkpoints/']\n  check: [source, html]\n  pandoc:\n    wrap: preserve\n  hooks:\n    - [jupytext, --sync, --pipe, 'ruff check --select I --fix-only -', --pipe, 'ruff format -', '{path}']\nThen run panblack as for any other file. A notebook with no pair needs no jupytext: use hooks: [[ruff, format, '{path}']], or no hooks at all.\nPair the notebook in its own metadata (jupytext --set-formats ipynb,md), so panblack can see the pairing (see Pairs). Verified with jupytext 1.19.5 and ruff 0.16.9: it settles on the first run, outputs are kept, and --check passes afterwards. panblack never writes the text side, so jupytext’s YAML header is never touched.\nOne rule: a pair has exactly one side formatted by panblack. If both sides are in panblack’s paths, two serializers fight, and the pair never converges. panblack warns when it formats a notebook whose pair it also formats."
+  },
+  {
+    "objectID": "guide/notebooks.html#notebooks-paired-with-markdown-the-whole-notebook-check",
+    "href": "guide/notebooks.html#notebooks-paired-with-markdown-the-whole-notebook-check",
+    "title": "Formatting notebooks",
+    "section": "Notebooks paired with markdown: the whole-notebook check",
+    "text": "Notebooks paired with markdown: the whole-notebook check\nIf a notebook is paired with a markdown format (md, Rmd, qmd, myst, …), its cells are also one document: a markdown reader reads the text side whole. So for such a notebook all markdown cells, formatted or kept, are also joined (separated by a blank line) into one document, which must pass the checks as a whole, or nothing is written. This catches what spans cells in the text side, such as a reference link whose definition is in another cell, or footnotes numbered across the notebook: the writer renumbers each cell’s footnotes from 1, so joined they would collide. A failure is reported as all markdown cells.\nFor a notebook without such a pair these are faithful per-cell changes. One consequence: a cell holding only a link reference definition becomes empty, since within the cell the definition is unused."
+  },
+  {
+    "objectID": "guide/markdown.html",
+    "href": "guide/markdown.html",
+    "title": "Formatting markdown",
+    "section": "",
+    "text": "panblack init &gt; .panblack.yaml   # the recommended settings for pandoc markdown\npanblack --diff                  # see what would change, write nothing\npanblack                         # format every file the config covers\npanblack --check                 # in CI: exit 1 if a file would change\npanblack init writes one profile:\n- paths: [.]\n  exts: [md, markdown]\n  excludes: [.git/]\n  check: [source, html]\n  pandoc:\n    from: markdown-simple_tables-multiline_tables-smart-latex_macros\n    wrap: preserve\n    columns: 72\ncheck: [source, html] means a file is written only if a second run would change nothing and its html is unchanged (see Core philosophy). Add the other formats you produce, e.g. check: [source, html, latex]. The rest of this page explains the pandoc: settings."
+  },
+  {
+    "objectID": "guide/markdown.html#no-smart",
+    "href": "guide/markdown.html#no-smart",
+    "title": "Formatting markdown",
+    "section": "No smart",
+    "text": "No smart\nsmart is typography: it turns \"quotes\" into curly quotes, -- into dashes, and puts a non-breaking space after abbreviations. That is a rendering decision, for production, not something to bake into the source. Keep smart in your own pandoc runs, and format without it.\nWith smart on while formatting, the writer rewrites what you typed: curly quotes and apostrophes you typed become straight ones, and an invisible non-breaking space (U+00A0) is written after abbreviations such as p. and Mr. (upstream issue 5). Without it, the text is kept exactly as typed. On the test corpus, every file accepted without smart also renders the same html when read with smart."
+  },
+  {
+    "objectID": "guide/markdown.html#no-latex_macros",
+    "href": "guide/markdown.html#no-latex_macros",
+    "title": "Formatting markdown",
+    "section": "No latex_macros",
+    "text": "No latex_macros\nWith it, the reader expands macros defined in the source, and the writer writes the expansion in place: after \\newcommand{\\R}{\\mathbb{R}}, $x \\in \\R$ becomes $x \\in \\mathbb{R}$. The html is the same, so the guard would accept it, but your macro is gone. Expanding macros is a rendering step. It has to be off when reading too, since that is where macros are expanded. Your own pandoc run with latex_macros is unaffected: the definitions and the math are kept as typed, so pandoc expands them the same way."
+  },
+  {
+    "objectID": "guide/markdown.html#keep-raw_attribute",
+    "href": "guide/markdown.html#keep-raw_attribute",
+    "title": "Formatting markdown",
+    "section": "Keep raw_attribute",
+    "text": "Keep raw_attribute\npanblack decides itself how raw content is written back: inline HTML and TeX as you typed them, and {=typst} and other formats markdown has no other syntax for in the attribute form. So no setting in to is needed for raw content. If you also use {=html} or {=latex}, see Advanced: raw content.\nraw_attribute must stay on in from, as in your own pandoc runs. Turning it off there looks like a way to keep the attribute form exactly as typed, but the reader then no longer knows the syntax at all: a ```{=latex} fence isn’t a valid fence any more, so it reads as inline code, and the writer writes it back on one line as `{=latex} \\begin{flushright}`. The guard reads both sides the same wrong way, so it accepts this, and your own pandoc run then shows that line as literal code. This is why from must match how you run pandoc."
+  },
+  {
+    "objectID": "guide/markdown.html#only-grid-and-pipe-tables",
+    "href": "guide/markdown.html#only-grid-and-pipe-tables",
+    "title": "Formatting markdown",
+    "section": "Only grid and pipe tables",
+    "text": "Only grid and pipe tables\n-simple_tables-multiline_tables, in from (to defaults to from, so the writer gets it too). pandoc’s table writer chooses a syntax from the column widths in the AST, and simple and multiline tables are where that round trip is least stable (see Tables). Grid and pipe tables are also what people mostly use. Because this is in from as well, simple and multiline tables in your source aren’t read as tables at all (see Known limitations): convert them first, and use the same from in your own pandoc runs."
+  },
+  {
+    "objectID": "guide/markdown.html#wrap-preserve",
+    "href": "guide/markdown.html#wrap-preserve",
+    "title": "Formatting markdown",
+    "section": "wrap: preserve",
+    "text": "wrap: preserve\npreserve keeps your line breaks, so a formatted file differs from the original only where the writer changes syntax. auto reflows every paragraph to columns, which rewrites every paragraph of an existing file, and can loop forever: a reflowed line starting with 71. would read as a list item, so the writer escapes it (71\\.), the escape moves the line break, and on the next run it isn’t escaped. Any prose can hit it, which is exactly the “save and it keeps changing” case the source check rejects. none puts each paragraph on one line.\ncolumns (72, pandoc’s default) is still used with preserve: it is the width tables are laid out to."
+  },
+  {
+    "objectID": "guide/markdown.html#what-these-settings-achieve",
+    "href": "guide/markdown.html#what-these-settings-achieve",
+    "title": "Formatting markdown",
+    "section": "What these settings achieve",
+    "text": "What these settings achieve\nOn pandoc 3.13’s own markdown (1139 files), the recommended settings with the default normalizations accept 897 files, against 703 without normalizations. The design notes have the runs behind each choice."
+  },
+  {
+    "objectID": "guide/markdown.html#style-how-the-same-document-is-written",
+    "href": "guide/markdown.html#style-how-the-same-document-is-written",
+    "title": "Formatting markdown",
+    "section": "Style: how the same document is written",
+    "text": "Style: how the same document is written\nThese only change how the writer spells the AST. They are the formatter’s knobs, and don’t affect what the guard accepts.\n\n\n\n\n\n\n\npandoc option\nEffect\n\n\n\n\nto (extensions only)\nWhich syntax the writer may use: table syntaxes, four_space_rule (list indentation), fenced_code_blocks/backtick_code_blocks, space_in_atx_header, … Same flavour as from.\n\n\nwrap\nauto reflows paragraphs, preserve keeps source line breaks, none puts each paragraph on one line\n\n\ncolumns\nline length for wrap: auto, and table layout in every wrap mode\n\n\nmarkdown-headings\natx (#, the default) or setext (underlined)\n\n\nreference-links\nreference-style links instead of inline links\n\n\nreference-location\nwhere notes and reference definitions go: block, section or document (the default)\n\n\nascii\nwrite non-ASCII characters as entities\n\n\neol\nline endings written: lf, crlf or native (the default)"
+  },
+  {
+    "objectID": "guide/markdown.html#reading-must-match-how-you-run-pandoc",
+    "href": "guide/markdown.html#reading-must-match-how-you-run-pandoc",
+    "title": "Formatting markdown",
+    "section": "Reading: must match how you run pandoc",
+    "text": "Reading: must match how you run pandoc\nThese change what the source means, so they must be the same as in your own pandoc invocation, or the guarantee is about the wrong reading.\n\n\n\n\n\n\n\npandoc option\nEffect\n\n\n\n\nfrom (+ extensions)\nthe flavour and syntax recognised\n\n\ncolumns\nalso a reader option: a pipe table gets relative widths when a line is longer than it, and grid and multiline widths are computed relative to it. pandoc’s CLI uses one --columns for both, and so does panblack.\n\n\ntab-stop\ntab expansion when reading (and indentation when writing)\n\n\nindented-code-classes\nclasses given to indented code blocks\n\n\nabbreviations\nwhere smart puts non-breaking spaces"
+  },
+  {
+    "objectID": "guide/markdown.html#not-allowed",
+    "href": "guide/markdown.html#not-allowed",
+    "title": "Formatting markdown",
+    "section": "Not allowed",
+    "text": "Not allowed\n\nstrip-comments: it would delete HTML comments from the source.\ndefault-image-extension: it would rewrite image paths in the source.\ntoc, toc-depth, number-sections, id-prefix, variables, template, standalone, html-math-method, syntax-definition: these add or decorate content. The markdown writer only uses them in its template or in raw-HTML fallbacks.\noutput-file, filters, and everything else that isn’t a reader or writer option."
+  },
+  {
+    "objectID": "graph.html",
+    "href": "graph.html",
+    "title": "Graph",
+    "section": "",
+    "text": "Every page on this site, and the links between them. A dot’s size is how many pages it links to or is linked from, and its colour is the part of the site it is in. Hover over a dot to see what it is connected to, click it to open the page, or type in the box to find one by its title."
+  },
+  {
+    "objectID": "developer/design.html",
+    "href": "developer/design.html",
+    "title": "Design notes",
+    "section": "",
+    "text": "These notes are for working on panblack: the reasoning and the evidence behind its design. What panblack promises and how to use it are in the Guide, starting from Core philosophy; this page doesn’t repeat them. How to build, test and release is in Development."
+  },
+  {
+    "objectID": "developer/design.html#panblack-core-library",
+    "href": "developer/design.html#panblack-core-library",
+    "title": "Design notes",
+    "section": "panblack-core (library)",
+    "text": "panblack-core (library)\n\nRuns purely in PandocPure: no IO, deterministic, sandboxed by construction (this replaces --sandbox).\nTemplates and resources are provided through PureState’s in-memory file tree. The markdown template ($titleblock$ + $body$, 0.x’s) is embedded.\nReaders and writers are imported directly, not through pandoc’s registries, so a build that only needs markdown can drop the other formats at link time. Checks other than html go through the writer registry (Panblack.Target.Registry), which only the CLI links.\nAPI: format :: Profile -&gt; Text -&gt; Either GuardFailure Formatted. A Profile is a reader, a writer and a list of checks; normalizations wrap its reader, and the raw syntax (Panblack.Raw) its writer."
+  },
+  {
+    "objectID": "developer/design.html#panblack-cli-native-static-binary",
+    "href": "developer/design.html#panblack-cli-native-static-binary",
+    "title": "Design notes",
+    "section": "panblack (CLI, native static binary)",
+    "text": "panblack (CLI, native static binary)\n\nHandles file discovery, parallelism (GHC threads, -j), IO, the cache and hooks.\nBuilt through pandoc-forge/pandoc-feedstock alongside pandoc and pandoc-crossref.\nFile discovery runs git ls-files --cached --others --exclude-standard in a repository, and git check-ignore for --stdin-filename. That costs no library and about 40 lines, and gives git’s own rules rather than a reimplementation."
+  },
+  {
+    "objectID": "developer/design.html#wasm-builds",
+    "href": "developer/design.html#wasm-builds",
+    "title": "Design notes",
+    "section": "wasm builds",
+    "text": "wasm builds\nTwo WASI command modules, both released (usage in Configuration and CLI):\n\npanblack.wasm: the CLI, the same app/Main.hs. -j formats one file at a time, since the wasm RTS has no threads.\npanblack-lite.wasm: the editor build. Its options are parsed by the CLI’s config code, so the same settings format the same way, and scripts/build-wasm.sh checks this. It never calls targetByName, so pandoc’s writer registry isn’t linked, and the other readers and writers are dropped at link time. pandoc’s markdown writer imports the HTML writer itself (for tables markdown can’t express), so leaving out the html check would make it no smaller: there is one tier. The guard is never dropped: a failure makes the editor skip formatting and show a diagnostic. Target use is format on save, so latency needs to be interactive, not per keystroke.\nSizes after wasm-opt -Oz: lite 24 MB (6.3 MB gzipped), the full CLI 36 MB (10 MB gzipped). The native CLI is 120 MB: native code is larger than wasm after -Oz, which also drops the debug name section (62 MB for lite before it; -O2 and -Os give 37 MB).\n\nSpike results (plan step 1, GHC 9.12.4 wasm backend):\n\nStock Hackage pandoc 3.12.1 (and since then 3.13) builds for wasm; no fork, so the exact version pin holds. The output is byte-identical to the native build.\nSize: 24.7 MB after wasm-opt -Oz, 6.2 MB gzipped. The full pandoc.org pandoc.wasm is 59 MB. The md and md+html tiers came out the same size, and building every package with split-sections changed nothing: the linker already drops unreachable code, and what is left is reachable. Most of it is static data (13 MB); among named code the largest are texmath, emojis and commonmark, all used by the markdown reader and writer. Going smaller would need changes in pandoc.\nLatency on a 321-line document: 0.16 s under wasmtime (precompiled); under node, 38 ms to compile, 245 ms for the first run, then about 175 ms. A one-line file takes 0.01 s.\nThe host must pass a program name in argv; with an empty argv the GHC runtime exits with code 71.\n\nToolchain: ghc-wasm-meta, installed as in pandoc-wasm’s CI (download the archive, FLAVOUR=9.12 ./setup.sh), plus native alex and happy. cabal.project.wasm mirrors the if arch(wasm32) block of pandoc 3.13’s own cabal.project: pandoc with -http +embed_data_files, and five patched dependencies whose patches are copied from pandoc’s wasm/patches into haskell/wasm/patches. (The older pandoc-wasm fork, haskell-wasm/pandoc, is stale and not needed.)"
+  },
+  {
+    "objectID": "developer/design.html#checks-render-with-pandocs-defaults",
+    "href": "developer/design.html#checks-render-with-pandocs-defaults",
+    "title": "Design notes",
+    "section": "Checks render with pandoc’s defaults",
+    "text": "Checks render with pandoc’s defaults\nA check renders with pandoc’s defaults for its target, with the template $meta-json$ + $body$ and no wrapping (Panblack.Target.Html.targetOptions), not with the profile’s options as 0.x did. The rationale is in What a check renders. The golden run confirms that the accept/reject decisions agree with 0.x’s on all 1139 files under three settings."
+  },
+  {
+    "objectID": "developer/design.html#notebooks",
+    "href": "developer/design.html#notebooks",
+    "title": "Design notes",
+    "section": "Notebooks",
+    "text": "Notebooks\nCell-level formatting (Panblack.Notebook) is settled: the fallback, a whole-notebook pandoc round trip as in 0.x, isn’t needed. The rationale and behaviour are in How a notebook is formatted. Implementation notes:\n\nThe JSON is parsed with aeson (already a pandoc dependency) to find the cells, and a small scanner over the original bytes finds where each markdown cell’s source is, so the new sources can be spliced in and every other byte kept.\nThe whole-notebook check (for notebooks paired with markdown) is implemented in panblack rather than through pandoc’s ipynb reader, so the reader and writer always agree on the markdown flavour.\nPanblack.Jupytext mirrors jupytext’s paired_paths, except for prefix roots and pairings set only in a jupytext config file (reading those would need a TOML parser)."
+  },
+  {
+    "objectID": "developer/design.html#cache",
+    "href": "developer/design.html#cache",
+    "title": "Design notes",
+    "section": "Cache",
+    "text": "Cache\nPanblack.Cache (behaviour in Configuration and CLI):\n\nEach profile has a cache file, $XDG_CACHE_HOME/panblack/KEY.json, mapping each file’s absolute path to the SHA-256 of its content. KEY is a digest of the panblack and pandoc versions, the config directory, and the profile with its resolved pandoc settings.\nAn unreadable cache is empty, and the file is replaced atomically. Concurrent runs may lose each other’s new entries, which only costs a recheck.\nMeasured: 20 copies of a large document with the panblack init settings take 2.2 s at -j1 and 0.00 s cached; the same with a hook that takes 0.2 s, 1.8 s at -j4 and 0.00 s cached. pandoc 3.10.2’s 1090 small test/command files take 0.14 s either way, so there the cache doesn’t matter.\nRuns are already fast (0.06 s for one notebook, 0.5 s for 137, of which about 0.04 s is start-up), so a daemon wouldn’t buy much: the cost worth saving is re-running hooks such as jupytext and ruff, and large documents, on files that haven’t changed. Watching files is left to tools such as watchexec."
+  },
+  {
+    "objectID": "developer/design.html#findings-plan-step-1b",
+    "href": "developer/design.html#findings-plan-step-1b",
+    "title": "Design notes",
+    "section": "Findings (plan step 1b)",
+    "text": "Findings (plan step 1b)\nThe experiment is haskell/experiments/Tables.hs. It runs 12 tables (each syntax, alignment, long lines, inline markup, block content in cells, and this doc’s two tables) × every combination of disabled table extensions × columns 40/72/100/120/200, with checks [source, html].\n\nDefault markdown accepts 14 of 60 runs. The main cause is a writer limitation: a simple table can’t express default alignment when a header is shorter than its column. The writer pads the header, the reader then sees it flush left, and the column becomes AlignLeft. Every pipe table without explicit alignment hits this, since the writer prefers simple tables. A known pandoc limitation: the four syntaxes are interchangeable, and there is no way to fix the syntax for one table.\nDisabling extensions in from is the wrong knob. from sets the reader too, so with pipe tables only, a simple or grid table in the source is read as a paragraph. The guard accepts that, because it is the same under that reader, but the user’s own pandoc run (plain markdown) reads a table there.\nSo the writer gets its own extensions: pandoc.to, defaulting to from. It must be the same markdown flavour as from, and only its extensions may differ.\nPipe tables only (to: markdown-simple_tables-multiline_tables-grid_tables), widths kept. This was the best setting that keeps widths. It accepts 44 of 60 runs, and every pipe and simple table is written as a pipe table. The failures are grid and multiline tables (rejected, so left untouched), plus one known limitation: the writer can pad a pipe table past columns, and on re-reading the table gets widths it didn’t have. Superseded by the recommended defaults, which reset widths.\nKeeping grid tables (to: markdown-simple_tables-multiline_tables) accepts 46 of 60 runs, but pipe tables then fail at narrow widths, because the writer switches to grid tables.\nWhat each syntax can express (pandoc 3.10.2 manual and reader): grid tables are the most capable. They have block content, row and column spans, alignment, a foot and headerless tables. Pipe tables have none of the first four and no multi-line cells. The exception is widths: grid and multiline tables always get widths on reading, computed from the dash lengths relative to columns. Only pipe tables (with no line longer than columns) and simple tables can have none.\nResetting widths means setting every column’s width to default in the AST right after reading, on both the original and the formatted source. Then width can’t cause a mismatch, and grid tables can express everything. With to: grid tables only (markdown-simple_tables-multiline_tables-pipe_tables), every run passes the html check at every columns. The html check then doesn’t depend on columns at all: the reader only uses it to compute widths, which are reset, and checks render without wrapping. The rest (8 of 60) fail only source. When cell text doesn’t fit in columns, the grid writer wraps it, --wrap=preserve keeps that wrap as a line break, and the next run lays the table out differently once more. In every case, including this doc at 72 and 120, the second run reaches a fixed point.\nWhy it’s still not free:\n\nResetting only happens inside panblack. The user’s own pandoc run still reads widths: this doc’s pipe table goes from 50/50 to 20/79, and a table with no widths gains some, since a grid table always has them. So this doesn’t hold the pandoc-relative guarantee for widths, which is why it is a named normalization, table-widths.\nA large columns is not a fix. It changes what is written, since columns is the markdown writer’s line length (tables in this doc grow to 194 characters, and in general a cell never wraps). The failing check is source, which by definition reruns the formatter with the same options, so it can’t use a different columns from the output.\n\nWhen pipe tables are written with widths reset, a multiline table’s multi-line cells go into a pipe table, and with --wrap=preserve the line breaks are written inside the pipe row. That breaks the table, so it reads back as a paragraph. This is a writer bug (upstream issue 1): pipe cells can’t contain newlines. The table-cell-breaks normalization works around it.\ncolumns also sets the reader’s columns, as with the pandoc CLI. The reader uses them to decide whether a table gets relative widths."
+  },
+  {
+    "objectID": "developer/design.html#stability-of-the-candidate-defaults",
+    "href": "developer/design.html#stability-of-the-candidate-defaults",
+    "title": "Design notes",
+    "section": "Stability of the candidate defaults",
+    "text": "Stability of the candidate defaults\nRun with haskell/experiments/Stability.hs on 30 documents (about 70 tables):\n\nthe 12 synthetic tables\nthis doc\npandoc’s own markdown test files (tables, pipe-tables, testsuite, markdown-reader-more, markdown-citations)\nthe 12 sections of pandoc’s MANUAL.txt that contain a table\n\nFor each document it iterates f(i+1) = write(read(f(i))) from the source f0, and records:\n\nhtml: html(f0) == html(f1), the output check;\nround 1: f1 == f2, the source check;\nround 2: f2 == f3;\nsettles: the round at which the output stops changing, if any.\n\nfrom: markdown, to: markdown-simple_tables-multiline_tables, over columns 72/80/88/100/120:\n\n\n\nwrap\nwidths\nhtml\nround 1\nround 2\nnever settles (&gt;8 rounds)\n\n\n\n\nauto\nkept\n15–17\n23–27\n26–29\n1–2\n\n\nauto\nreset\n21–22\n29–30\n29–30\n0–1\n\n\npreserve\nkept\n15–17\n23–27\n26–29\n1\n\n\npreserve\nreset\n20\n27\n30 at every width\n0\n\n\n\nAt 80 columns, wrap: auto: html 15, round 1 27, round 2 27, never 1 with widths kept; html 22, round 1 30, round 2 30, never 0 with widths reset.\nWhat the failures are:\n\nTable widths account for every html failure that resetting widths fixes (7 of 15 documents at 80), and for most of the documents that take 3–5 rounds to settle.\nWrap and escape oscillation (wrap: auto only): a line break can put a number ending in . at the start of a line, where it would read as a list item. So the writer escapes it (71\\.), which lengthens the line and moves the break, so the next round it isn’t escaped. This is period-2 forever (this doc at 100 columns, pandoc’s reader test at 72). It is the escape problem that makes pandoc round trips hard to stabilise; the html doesn’t change.\nMulti-line cells written as a pipe table with wrap: preserve: the line breaks go inside the pipe row and break the table (see Tables). With wrap: auto they become spaces, so this doesn’t happen.\nOther writer losses, not about tables (the guard rejects these files, which is the design working):\n\ntrailing blank lines of a code block inside a grid cell are dropped;\nexample lists ((@), (@foo)) are written as (1), so they become ordinary lists;\nsmart inserts a non-breaking space in [p. 30] inside a citation;\none list numbering style in pandoc’s testsuite (&lt;ol&gt; becomes &lt;ol type=\"1\"&gt;).\n\n\nTwo rounds are not always enough with widths kept: some documents take 3 or 5. With widths reset and wrap: preserve, every document is fixed after round 2 at every width. With widths reset and wrap: auto, almost every document is fixed after round 1; only the escape oscillation remains."
+  },
+  {
+    "objectID": "changelog.html",
+    "href": "changelog.html",
+    "title": "Changelog",
+    "section": "",
+    "text": "Revision history for panblack\n\nv0.2.0: the last 0.x release. Adds panblack export-config, which writes panblack 1.0’s .panblack.yaml from the tool.panblack config, and a deprecation notice.\nv0.1.0: first release and proof of concept."
+  },
+  {
+    "objectID": "developer/development.html",
+    "href": "developer/development.html",
+    "title": "Development",
+    "section": "",
+    "text": "How to work on panblack. Why it is the way it is, with the experiments behind each choice, is in the design notes."
+  },
+  {
+    "objectID": "developer/development.html#the-golden-test",
+    "href": "developer/development.html#the-golden-test",
+    "title": "Development",
+    "section": "The golden test",
+    "text": "The golden test\nhaskell/golden/run.sh formats pandoc’s own markdown with 1.0 and with the 0.x oracle, and compares the files byte for byte. The corpus is fetched with cabal get for the pinned pandoc version: MANUAL.txt, the top-level .md files, the markdown reader tests and test/command/*.md, 1139 files for pandoc 3.13. It runs under three settings: the defaults; the defaults with html; and wrap: preserve, columns: 120, reference-location: block with html.\nhaskell/golden/run.sh \"$(cabal list-bin exe:panblack)\" ~/.local/bin/panblack /tmp/golden\nThe second argument is the 0.x panblack (below), and the pandoc on PATH must be the pinned version, since that is what 0.x runs. It exits nonzero if any file differs; the differing ones are listed in SETTING/differ.tsv. Every file is expected to come out byte-identical, except that 0.x drops the final newline."
+  },
+  {
+    "objectID": "developer/development.html#the-0.x-oracle",
+    "href": "developer/development.html#the-0.x-oracle",
+    "title": "Development",
+    "section": "The 0.x oracle",
+    "text": "The 0.x oracle\n0.x is tagged v0.2.0. It works with Python 3.12 to 3.14 and pandoc 3.10.2 to 3.13 with no code changes. For the golden test, install it on its own:\nuv tool install git+https://github.com/ickc/panblack@v0.2.0   # or a worktree of the tag\nTo run its own tests, in a worktree of v0.2.0:\nuv venv .venv && uv pip install -e . pytest tomli jupytext\n.venv/bin/python -m pytest -q\nCaveat: the integration tests format the repository itself and run jupytext --sync. They rewrite tracked files and create tests/ipynb/example_1.md. Revert with git checkout -- . and git clean -n (review, then -f) afterwards. In a worktree, tests/glob_test.py::test_exclude fails whatever the pandoc version: it looks for the .sample hooks under .git/, and a worktree’s .git is a file."
+  },
+  {
+    "objectID": "developer/development.html#versioning",
+    "href": "developer/development.html#versioning",
+    "title": "Development",
+    "section": "Versioning",
+    "text": "Versioning\n\nEach panblack release pins one exact pandoc version.\nVersions follow the Haskell PVP: A.B.C, where A.B is the major version.\nA pandoc bump is a major (A.B) release, with the style changes in the changelog. C releases never change output.\nBreaking config changes bump A.\nBefore 1.0, releases are 0.99.x. They exist to shake out distribution (Hackage, conda-forge, the release binaries) on a version nobody depends on yet, and promise nothing: any of them may change output or config. 0.99 sorts above the Python 0.x (last 0.2.0), so an upgrade from it is an upgrade. 1.0.0 is declared once a 0.99.x has gone through every channel without trouble.\nThe bundled pandoc version is shown wherever a user looks for it, but is not part of the version number: panblack --version (panblack 1.0.0 (pandoc 3.13)), the changelog entry, and the release notes. Why, in the design notes."
+  },
+  {
+    "objectID": "developer/development.html#hackage-one-time-setup",
+    "href": "developer/development.html#hackage-one-time-setup",
+    "title": "Development",
+    "section": "Hackage: one-time setup",
+    "text": "Hackage: one-time setup\nApproval takes days, so start as soon as the repository is public.\n\nRegister at https://hackage.haskell.org/users/register-request. Use an ASCII username; the FirstnameLastname form is encouraged.\nA new account can’t upload yet. Ask to join the uploaders group, either by getting two existing uploaders to endorse you (the confirmation email explains how) or by emailing hackage-trustees at haskell dot org with your Hackage username and a link to the repository.\nCreate an API token under your account settings on Hackage, and use it for uploads instead of your password."
+  },
+  {
+    "objectID": "developer/development.html#hackage-each-release",
+    "href": "developer/development.html#hackage-each-release",
+    "title": "Development",
+    "section": "Hackage: each release",
+    "text": "Hackage: each release\ncabal check                          # package-description lint; fix all warnings\ncabal sdist                          # -&gt; dist-newstyle/sdist/panblack-X.tar.gz\ncabal upload --token=... dist-newstyle/sdist/panblack-X.tar.gz            # uploads a *candidate*\n# review the candidate page on Hackage (build, docs, metadata)\ncabal upload --token=... --publish dist-newstyle/sdist/panblack-X.tar.gz  # publish for real\ncabal haddock --haddock-for-hackage\ncabal upload --token=... --documentation --publish dist-newstyle/panblack-X-docs.tar.gz\n\nPublished versions are permanent. You can deprecate a version or edit its .cabal metadata (dependency bounds) through a revision, but you can’t delete it. That is why candidates exist; always check one first.\nDependency bounds. Hackage expects bounded dependencies (cabal check warns otherwise). Pinning pandoc to one exact version is unusual on Hackage, but it is deliberate here, and the package description explains it.\nThe first upload makes you the package’s maintainer; other people can only upload if you add them."
+  },
+  {
+    "objectID": "guide/configuration.html",
+    "href": "guide/configuration.html",
+    "title": "Configuration and CLI",
+    "section": "",
+    "text": "The config is .panblack.yaml, searched from the working directory upwards, stopping at the repository root (the directory containing .git). It holds a list of profiles. Each file is formatted by the one profile whose paths, exts and excludes cover it.\n- paths: [pages, README.md]\n  exts: [md]\n  excludes: []\n  check: [source, html]    # all must pass; default [source]\n  normalize: [table-widths, table-cell-breaks]   # default all; [] for none\n  raw: native              # how raw HTML and TeX are written; the default\n  pandoc:                  # an inline pandoc defaults file\n    from: markdown-simple_tables-multiline_tables-smart-latex_macros+east_asian_line_breaks\n    wrap: preserve\n    columns: 120\n    reference-location: block\n\n- paths: [src]\n  exts: [ipynb]\n  excludes: ['.ipynb_checkpoints/']\n  check: [source, html]\n  pandoc:\n    wrap: preserve\n    columns: 120\n  ipynb:\n    cell-format: gfm-tex_math_gfm    # the default\n  hooks:\n    - [jupytext, --sync, --pipe, 'ruff check --select I --fix-only -', --pipe, 'ruff format -', '{path}']\n\n\n\nKey\nMeaning\nDefault\n\n\n\n\npaths\nfiles and directories, relative to the config file\n[]\n\n\nexts\nextensions of the files to take from a directory\n[md, markdown]\n\n\nexcludes\ngitignore-style globs (see Which files)\n[.git/, .pytest_cache/]\n\n\ncheck\nthe checks, all of which must pass (see Core philosophy)\n[source]\n\n\nnormalize\nthe normalizations (see Formatting markdown)\nall of them\n\n\nraw\nhow raw content is written back: native, attribute, auto or pandoc (see Advanced: raw content)\nnative\n\n\npandoc\nan inline pandoc defaults file, restricted to formatter options (see Options)\npandoc’s defaults\n\n\ndefaults\na pandoc defaults file, relative to the config file, with the same restriction. The inline pandoc: keys override it. It can’t include further defaults files.\nnone\n\n\nipynb.cell-format\nthe markdown flavour of notebook cells (see Formatting notebooks)\ngfm-tex_math_gfm\n\n\nhooks\ncommands run on each accepted file (see Hooks)\n[]\n\n\n\n\nAn unknown key anywhere is an error, and so is a pandoc: option that isn’t a formatter option.\nabbreviations (for smart) is relative to the config file. Without it, the reader’s abbreviations come from pandoc’s own abbreviations data file, as with pandoc’s CLI.\nA file is a notebook if its extension is .ipynb, whatever the profile.\nA file matched by two profiles is an error.\nWithout a config file, panblack PATH... uses one profile with the defaults above on the given paths.\npanblack init prints the recommended settings for markdown."
+  },
+  {
+    "objectID": "guide/configuration.html#exit-codes",
+    "href": "guide/configuration.html#exit-codes",
+    "title": "Configuration and CLI",
+    "section": "Exit codes",
+    "text": "Exit codes\n\n\n\nCode\nMeaning\n\n\n\n\n0\nOK\n\n\n1\n--check found files that would change\n\n\n2\na file was rejected by its checks, or partly reformatted\n\n\n3\nan error in usage, config or IO, or a failed hook\n\n\n\nWith several files, the highest code wins. A rejection is never downgraded to a warning."
+  },
+  {
+    "objectID": "guide/migration.html",
+    "href": "guide/migration.html",
+    "title": "Migrating from 0.x",
+    "section": "",
+    "text": "panblack 0.x’s last release, v0.2.0, writes 1.0’s .panblack.yaml from the [[\"tool.panblack\"]] array in pyproject.toml (a literal quoted key, not a nested tool.panblack):\nuv tool install git+https://github.com/ickc/panblack@v0.2.0\npanblack export-config    # in the directory you run panblack from\nIt writes .panblack.yaml (never overwriting an existing one) and prints a note for anything it couldn’t translate. 1.0 itself needs no TOML parser."
+  },
+  {
+    "objectID": "guide/migration.html#del_jupytext_encoding",
+    "href": "guide/migration.html#del_jupytext_encoding",
+    "title": "Migrating from 0.x",
+    "section": "del_jupytext_encoding",
+    "text": "del_jupytext_encoding\n0.x deleted jupytext’s encoding metadata key by default, because pandoc 2.x’s ipynb writer escaped metadata strings as markdown on every round trip: # -*- coding: utf-8 -*- became \\# -\\*- coding: utf-8 -\\*-, then \\\\\\# ..., so 0.x’s stability check always failed on a notebook with that key (checked with pandoc 2.16.2, current when 0.x added the option in December 2021). jupytext stores the key when it reads a .py file with a coding line. 1.0 doesn’t pass metadata through pandoc at all, so the option has nothing left to do."
+  },
+  {
+    "objectID": "guide/philosophy.html",
+    "href": "guide/philosophy.html",
+    "title": "Core philosophy",
+    "section": "",
+    "text": "pandoc can already rewrite markdown into markdown, so a formatter built on it might look trivial. It isn’t, because pandoc is a converter, not a formatter. This page shows the one idea that makes it work in three pictures, and then what follows from it. Everything else in this guide (the recommended settings, normalizations, notebooks) is that idea put into practice."
+  },
+  {
+    "objectID": "guide/philosophy.html#preprocessor-syntax",
+    "href": "guide/philosophy.html#preprocessor-syntax",
+    "title": "Core philosophy",
+    "section": "Preprocessor syntax",
+    "text": "Preprocessor syntax\nThe same applies when a tool processes your source before pandoc does. Several frameworks add a template or macro language on top of markdown and expand it first: Quarto and Hugo shortcodes, Liquid in Jekyll, Jinja in MkDocs macros, knitr chunks in R Markdown. panblack implements none of these syntaxes. To pandoc they are plain text, so the writer escapes whatever looks like markdown in them, and since pandoc’s own output doesn’t change, the guard accepts it. The preprocessor then no longer recognizes what you wrote:\n\n\n\n\n\n\n\nYou wrote\npanblack writes\n\n\n\n\n{{&lt; include _part.md &gt;}} (Quarto, Hugo)\n{{\\&lt; include \\_part.md \\&gt;}}\n\n\n{% include _footer.html %} (Liquid)\n{% include \\_footer.html %}\n\n\n{% set area = width * height %} (Jinja)\n{% set area = width \\* height %}\n\n\n```{r} x ``` inline (R Markdown)\n`{r} x`\n\n\n\nOn Quarto’s own documentation, 205 of the 257 pages that use shortcodes are written back with them escaped. Until panblack understands a framework’s syntax, leave the files that use it out, with excludes: or a profile whose paths don’t cover them.\nLikewise, the guarantee covers the targets you list as checks. Content that none of them renders, such as a raw {=typst} block when the checks are html and latex, is invisible to the guard. panblack writes such content back as you typed it, but no check confirms it (see raw content)."
+  }
+]

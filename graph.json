@@ -1,0 +1,293 @@
+{
+ "version": 1,
+ "groups": [
+  "guide",
+  "developer"
+ ],
+ "colours": 7,
+ "nodes": [
+  {
+   "id": "changelog.html",
+   "title": "Changelog",
+   "date": "",
+   "categories": [],
+   "citations": [],
+   "external": [],
+   "sources": []
+  },
+  {
+   "id": "developer/design.html",
+   "title": "Design notes",
+   "date": "",
+   "categories": [
+    "developer"
+   ],
+   "citations": [],
+   "external": [
+    "https://github.com/haskell-wasm/pandoc-wasm/blob/master/.github/workflows/build.yml",
+    "https://github.com/jgm/pandoc/issues/11927",
+    "https://github.com/jgm/pandoc/issues/11987",
+    "https://github.com/quarto-dev/quarto-web",
+    "https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta"
+   ],
+   "sources": [
+    "url:https://github.com/haskell-wasm/pandoc-wasm/blob/master/.github/workflows/build.yml",
+    "url:https://github.com/jgm/pandoc/issues/11927",
+    "url:https://github.com/jgm/pandoc/issues/11987",
+    "url:https://github.com/quarto-dev/quarto-web",
+    "url:https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta"
+   ]
+  },
+  {
+   "id": "developer/development.html",
+   "title": "Development",
+   "date": "",
+   "categories": [
+    "developer"
+   ],
+   "citations": [],
+   "external": [
+    "https://github.com/ickc/quarto-template",
+    "https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta",
+    "https://hackage.haskell.org/users/register-request"
+   ],
+   "sources": [
+    "url:https://github.com/ickc/quarto-template",
+    "url:https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta",
+    "url:https://hackage.haskell.org/users/register-request"
+   ]
+  },
+  {
+   "id": "guide/configuration.html",
+   "title": "Configuration and CLI",
+   "date": "",
+   "categories": [
+    "guide"
+   ],
+   "citations": [],
+   "external": [],
+   "sources": []
+  },
+  {
+   "id": "guide/markdown.html",
+   "title": "Formatting markdown",
+   "date": "",
+   "categories": [
+    "guide"
+   ],
+   "citations": [],
+   "external": [
+    "https://pandoc.org/MANUAL.html"
+   ],
+   "sources": [
+    "url:https://pandoc.org/MANUAL.html"
+   ]
+  },
+  {
+   "id": "guide/migration.html",
+   "title": "Migrating from 0.x",
+   "date": "",
+   "categories": [
+    "guide"
+   ],
+   "citations": [],
+   "external": [],
+   "sources": []
+  },
+  {
+   "id": "guide/notebooks.html",
+   "title": "Formatting notebooks",
+   "date": "",
+   "categories": [
+    "guide"
+   ],
+   "citations": [],
+   "external": [],
+   "sources": []
+  },
+  {
+   "id": "guide/philosophy.html",
+   "title": "Core philosophy",
+   "date": "",
+   "categories": [
+    "guide"
+   ],
+   "citations": [],
+   "external": [
+    "https://github.com/quarto-dev/quarto-web"
+   ],
+   "sources": [
+    "url:https://github.com/quarto-dev/quarto-web"
+   ]
+  },
+  {
+   "id": "index.html",
+   "title": "panblack",
+   "date": "",
+   "categories": [],
+   "citations": [],
+   "external": [
+    "https://github.com/ickc/panblack/releases",
+    "https://github.com/ickc/panblack/tree/v0.2.0",
+    "https://github.com/psf/black"
+   ],
+   "sources": [
+    "url:https://github.com/ickc/panblack/releases",
+    "url:https://github.com/ickc/panblack/tree/v0.2.0",
+    "url:https://github.com/psf/black"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "source": "developer/design.html",
+   "target": "developer/development.html",
+   "count": 5
+  },
+  {
+   "source": "developer/design.html",
+   "target": "guide/configuration.html",
+   "count": 2
+  },
+  {
+   "source": "developer/design.html",
+   "target": "guide/markdown.html",
+   "count": 10
+  },
+  {
+   "source": "developer/design.html",
+   "target": "guide/migration.html",
+   "count": 1
+  },
+  {
+   "source": "developer/design.html",
+   "target": "guide/notebooks.html",
+   "count": 3
+  },
+  {
+   "source": "developer/design.html",
+   "target": "guide/philosophy.html",
+   "count": 5
+  },
+  {
+   "source": "developer/development.html",
+   "target": "developer/design.html",
+   "count": 2
+  },
+  {
+   "source": "guide/configuration.html",
+   "target": "guide/markdown.html",
+   "count": 4
+  },
+  {
+   "source": "guide/configuration.html",
+   "target": "guide/notebooks.html",
+   "count": 1
+  },
+  {
+   "source": "guide/configuration.html",
+   "target": "guide/philosophy.html",
+   "count": 2
+  },
+  {
+   "source": "guide/markdown.html",
+   "target": "developer/design.html",
+   "count": 9
+  },
+  {
+   "source": "guide/markdown.html",
+   "target": "guide/philosophy.html",
+   "count": 2
+  },
+  {
+   "source": "guide/migration.html",
+   "target": "guide/configuration.html",
+   "count": 1
+  },
+  {
+   "source": "guide/migration.html",
+   "target": "guide/markdown.html",
+   "count": 2
+  },
+  {
+   "source": "guide/migration.html",
+   "target": "guide/notebooks.html",
+   "count": 2
+  },
+  {
+   "source": "guide/migration.html",
+   "target": "guide/philosophy.html",
+   "count": 1
+  },
+  {
+   "source": "guide/notebooks.html",
+   "target": "developer/design.html",
+   "count": 1
+  },
+  {
+   "source": "guide/notebooks.html",
+   "target": "guide/markdown.html",
+   "count": 2
+  },
+  {
+   "source": "guide/notebooks.html",
+   "target": "guide/philosophy.html",
+   "count": 3
+  },
+  {
+   "source": "guide/philosophy.html",
+   "target": "developer/design.html",
+   "count": 1
+  },
+  {
+   "source": "guide/philosophy.html",
+   "target": "guide/configuration.html",
+   "count": 2
+  },
+  {
+   "source": "guide/philosophy.html",
+   "target": "guide/markdown.html",
+   "count": 5
+  },
+  {
+   "source": "guide/philosophy.html",
+   "target": "guide/notebooks.html",
+   "count": 1
+  },
+  {
+   "source": "index.html",
+   "target": "developer/design.html",
+   "count": 1
+  },
+  {
+   "source": "index.html",
+   "target": "developer/development.html",
+   "count": 2
+  },
+  {
+   "source": "index.html",
+   "target": "guide/configuration.html",
+   "count": 1
+  },
+  {
+   "source": "index.html",
+   "target": "guide/markdown.html",
+   "count": 1
+  },
+  {
+   "source": "index.html",
+   "target": "guide/migration.html",
+   "count": 1
+  },
+  {
+   "source": "index.html",
+   "target": "guide/notebooks.html",
+   "count": 1
+  },
+  {
+   "source": "index.html",
+   "target": "guide/philosophy.html",
+   "count": 3
+  }
+ ]
+}
