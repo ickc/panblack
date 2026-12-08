@@ -10,6 +10,9 @@ lang = "en-US"
 theme = "quarto"
 # the post graph is a hook ([hooks])
 local-code = true
+# a page includes the repository's own file (CHANGELOG.md), above this folder: its
+# read roots
+roots = [".."]
 output = "output"
 
 [listing]
