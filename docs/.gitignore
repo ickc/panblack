@@ -1,6 +1,4 @@
-/.quarto/
-**/*.quarto_ipynb
-/_site/
 /media/dot/*.svg
+# para.site: the built site and its record store
 /output/
 /.para/

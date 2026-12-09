@@ -6,35 +6,23 @@ channels = ["conda-forge"]
 platforms = ["linux-64", "osx-arm64", "osx-64"]
 
 [dependencies]
-quarto = ">=1.11.9,<2"
+# the pandoc para.site's build is checked with (Quarto 1.11.9's, the site's port from it)
+pandoc = "==3.10"
 # Renders the diagrams in docs/media/dot.
 graphviz = "*"
-# For scripts/screenshot.sh: a plain static server over the last render.
+# para.site; and for scripts/screenshot.sh, a plain static server over the last build.
 python = ">=3.12"
-# paragraphic, the post graph (the template's README, "The post graph")
-beautifulsoup4 = "*"
-pyyaml = "*"
 
 [pypi-dependencies]
-paragraphic = { version = ">=0.2.1,<0.3", extras = ["quarto"] }
+pandoc-para = { version = "==0.4.0", extras = ["search"] }
+# the post graph, a post-render hook in docs/parasite.toml
+paragraphic = ">=0.2.1,<0.3"
 
 [tasks]
 build-media = { cmd = "make", cwd = "docs/media/dot", description = "Render the diagrams: an SVG from each docs/media/dot/*.dot" }
 clean-media = { cmd = "make clean", cwd = "docs/media/dot", description = "Remove the rendered diagrams" }
-build = { cmd = "quarto render", cwd = "docs", depends-on = ["build-media"], description = "Render the Quarto website to docs/_site" }
-preview = { cmd = "bash -c 'exec quarto preview docs ${QUARTO_ARGS---no-serve --no-browser --no-navigate}'", depends-on = ["build-media"], description = "Re-render what you save into the output directory; QUARTO_ARGS (default: --no-serve --no-browser --no-navigate) replaces the flags, empty for quarto's own server" }
-clean = { cmd = "rm -rf _site .quarto", cwd = "docs", depends-on = ["clean-media"], description = "Remove all generated files (Quarto output and cache, rendered diagrams)" }
+build = { cmd = "parasite", cwd = "docs", depends-on = ["build-media"], description = "Build the website with para.site into docs/output (only what changed; --full for everything)" }
+preview = { cmd = "parasite --watch '**/*.md'", cwd = "docs", depends-on = ["build-media"], description = "Rebuild what you save into docs/output, serving nothing (for when it is already served)" }
+serve = { cmd = "parasite --serve --watch '**/*.md'", cwd = "docs", depends-on = ["build-media"], description = "Rebuild what you save and serve docs/output on localhost:5500, reloading the page" }
+clean = { cmd = "rm -rf output .para", cwd = "docs", depends-on = ["clean-media"], description = "Remove all generated files (the built site, para.site's record store, rendered diagrams)" }
 
-# para.site's build of the site (its port from Quarto), in docs/: `pixi run -e para para-build`
-[feature.para.dependencies]
-# the pandoc Quarto 1.11.9 runs, so that the two builds compare
-pandoc = "==3.10"
-
-[feature.para.pypi-dependencies]
-pandoc-para = { version = "==0.4.0", extras = ["search"] }
-
-[feature.para.tasks]
-para-build = { cmd = "parasite -o output", cwd = "docs", depends-on = ["build-media"], description = "Render the site in docs/ with para.site, with its diagrams, to docs/output/" }
-
-[environments]
-para = ["para"]
