@@ -14,7 +14,7 @@ graphviz = "*"
 python = ">=3.12"
 
 [pypi-dependencies]
-pandoc-para = { version = "==0.4.1", extras = ["search"] }
+pandoc-para = { version = "==0.4.2", extras = ["search"] }
 # the post graph, a post-render hook in docs/parasite.toml
 paragraphic = ">=0.2.1,<0.3"
 
