@@ -1,13 +1,10 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US"><head>
-
-<meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-<meta name="description" content="Why panblack is built the way it is, with the experiments, measurements and upstream issues behind each choice.">
-
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta name="generator" content="para.site" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<meta name="description" content="Why panblack is built the way it is, with the experiments, measurements and upstream issues behind each choice." />
 <title>Design notes – panblack</title>
 <style>
 /* Default styles provided by pandoc.
@@ -28,30 +25,26 @@ ul.task-list li input[type="checkbox"] {
   vertical-align: middle;
 }
 </style>
-
-
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="../site_libs/quarto-search/fuse.min.js"></script>
-<script src="../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../">
+<script src="../site_libs/para-search/para-search.js"></script>
+<meta name="quarto:offset" content="../" />
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
-<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bc803dcf3766b96f90cc7e438c0088c1.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-1fa470c8ec07c2d1918ef51e9220e607.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bc803dcf3766b96f90cc7e438c0088c1.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet" />
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bc803dcf3766b96f90cc7e438c0088c1.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles" />
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-1fa470c8ec07c2d1918ef51e9220e607.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles" />
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bc803dcf3766b96f90cc7e438c0088c1.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles" />
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
-<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8cec0eed5ccccd6c602a381c94b994bb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-0938e16d0c87b8c840543b3c9d83ba6b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-8cec0eed5ccccd6c602a381c94b994bb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet" />
+<link href="../site_libs/bootstrap/bootstrap-2d6f8b43adf503f37636fad50bc2e3c1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light" />
+<link href="../site_libs/bootstrap/bootstrap-dark-4bea3df6c691e7c4d7c3ec94fa2327dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark" />
+<link href="../site_libs/bootstrap/bootstrap-2d6f8b43adf503f37636fad50bc2e3c1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light" />
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -79,18 +72,18 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<link rel="preconnect" href="https://font.kolen.dev">
-<link rel="preconnect" href="https://font.kolen.dev" crossorigin="">
-<link rel="stylesheet" href="https://font.kolen.dev/assets/faces.css">
+<link rel="preconnect" href="https://font.kolen.dev" />
+<link rel="preconnect" href="https://font.kolen.dev" crossorigin="" />
+<link rel="stylesheet" href="https://font.kolen.dev/assets/faces.css" />
 <script>window.MathJax = { output: { font: "mathjax-schola" } };</script>
-
-
-<meta property="og:title" content="Design notes – panblack">
-<meta property="og:description" content="Why panblack is built the way it is, with the experiments, measurements and upstream issues behind each choice.">
-<meta property="og:site_name" content="panblack">
+<meta property="og:title" content="Design notes – panblack" />
+<meta property="og:description" content="Why panblack is built the way it is, with the experiments, measurements and upstream issues behind each choice." />
+<meta property="og:site_name" content="panblack" />
 </head>
+<body class="nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<script id="quarto-html-before-body" type="application/javascript">//<![CDATA[
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -270,158 +263,144 @@ ul.task-list li input[type="checkbox"] {
     } else {
       toggleColorMode(false);
     }
-  </script>
-
+  
+//]]></script>
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
-      <div class="navbar-container container-fluid">
+<header id="quarto-header" class="headroom fixed-top">
+  <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+    <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">panblack</span>
-    </a>
-  </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-  <span class="navbar-toggler-icon"></span>
-</button>
-          <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll me-auto">
-  <li class="nav-item">
-    <a class="nav-link" href="../index.html"> 
+        <a class="navbar-brand" href="../index.html">
+          <span class="navbar-title">panblack</span>
+        </a>
+      </div>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarCollapse">
+        <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item">
+  <a class="nav-link" href="../index.html">
 <span class="menu-text">Home</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../graph.html"> 
+</li>
+<li class="nav-item">
+  <a class="nav-link" href="../graph.html">
 <span class="menu-text">Graph</span></a>
-  </li>  
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-guide" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+</li>
+<li class="nav-item dropdown ">
+  <a class="nav-link dropdown-toggle" href="#" id="nav-menu-guide" role="link" data-bs-toggle="dropdown" aria-expanded="false">
  <span class="menu-text">Guide</span>
-    </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-guide">    
-        <li>
-    <a class="dropdown-item" href="../guide/philosophy.html">
+  </a>
+  <ul class="dropdown-menu" aria-labelledby="nav-menu-guide">
+<li>
+  <a class="dropdown-item" href="../guide/philosophy.html">
  <span class="dropdown-text">Core philosophy</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../guide/markdown.html">
+</li>
+<li>
+  <a class="dropdown-item" href="../guide/markdown.html">
  <span class="dropdown-text">Formatting markdown</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../guide/notebooks.html">
+</li>
+<li>
+  <a class="dropdown-item" href="../guide/notebooks.html">
  <span class="dropdown-text">Formatting notebooks</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../guide/configuration.html">
+</li>
+<li>
+  <a class="dropdown-item" href="../guide/configuration.html">
  <span class="dropdown-text">Configuration and CLI</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../guide/migration.html">
+</li>
+<li>
+  <a class="dropdown-item" href="../guide/migration.html">
  <span class="dropdown-text">Migrating from 0.x</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-developer" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+</li>
+  </ul>
+</li>
+<li class="nav-item dropdown ">
+  <a class="nav-link dropdown-toggle" href="#" id="nav-menu-developer" role="link" data-bs-toggle="dropdown" aria-expanded="false">
  <span class="menu-text">Developer</span>
-    </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-developer">    
-        <li>
-    <a class="dropdown-item" href="../developer/development.html">
+  </a>
+  <ul class="dropdown-menu" aria-labelledby="nav-menu-developer">
+<li>
+  <a class="dropdown-item" href="../developer/development.html">
  <span class="dropdown-text">Development</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../developer/design.html">
+</li>
+<li>
+  <a class="dropdown-item" href="../developer/design.html">
  <span class="dropdown-text">Design notes</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="../changelog.html"> 
+</li>
+  </ul>
+</li>
+<li class="nav-item">
+  <a class="nav-link" href="../changelog.html">
 <span class="menu-text">Changelog</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/ickc/panblack"> <i class="bi bi-github" role="img" aria-label="GitHub">
-</i> 
+</li>
+
+        </ul>
+        <ul class="navbar-nav navbar-nav-scroll ms-auto">
+<li class="nav-item compact">
+  <a class="nav-link" href="https://github.com/ickc/panblack"> <i class="bi bi-github" role="img" aria-label="GitHub"></i> 
 <span class="menu-text"></span></a>
-  </li>  
-</ul>
-          </div> <!-- /navcollapse -->
-            <div class="quarto-navbar-tools">
-  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
-</div>
-            <div id="quarto-search" class="" title="Search"></div>
-      </div> <!-- /container-fluid -->
-    </nav>
+</li>
+
+        </ul>
+      </div> <!-- /navcollapse -->
+      <div class="quarto-navbar-tools">
+        <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+      </div>
+      <div id="quarto-search" class="" title="Search"></div>
+    </div> <!-- /container-fluid -->
+  </nav>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
-<!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#goals" id="toc-goals" class="nav-link active" data-scroll-target="#goals">Goals</a></li>
-  <li><a href="#guard-algorithm" id="toc-guard-algorithm" class="nav-link" data-scroll-target="#guard-algorithm">Guard algorithm</a></li>
-  <li><a href="#architecture" id="toc-architecture" class="nav-link" data-scroll-target="#architecture">Architecture</a>
-  <ul class="collapse">
-  <li><a href="#panblack-core-library" id="toc-panblack-core-library" class="nav-link" data-scroll-target="#panblack-core-library"><code>panblack-core</code> (library)</a></li>
-  <li><a href="#panblack-cli-native-static-binary" id="toc-panblack-cli-native-static-binary" class="nav-link" data-scroll-target="#panblack-cli-native-static-binary"><code>panblack</code> (CLI, native static binary)</a></li>
-  <li><a href="#wasm-builds" id="toc-wasm-builds" class="nav-link" data-scroll-target="#wasm-builds">wasm builds</a></li>
-  <li><a href="#checks-render-with-pandocs-defaults" id="toc-checks-render-with-pandocs-defaults" class="nav-link" data-scroll-target="#checks-render-with-pandocs-defaults">Checks render with pandoc’s defaults</a></li>
-  <li><a href="#notebooks" id="toc-notebooks" class="nav-link" data-scroll-target="#notebooks">Notebooks</a></li>
-  <li><a href="#cache" id="toc-cache" class="nav-link" data-scroll-target="#cache">Cache</a></li>
-  </ul></li>
-  <li><a href="#formatter-options" id="toc-formatter-options" class="nav-link" data-scroll-target="#formatter-options">Formatter options</a></li>
-  <li><a href="#recommended-defaults-the-evidence" id="toc-recommended-defaults-the-evidence" class="nav-link" data-scroll-target="#recommended-defaults-the-evidence">Recommended defaults: the evidence</a></li>
-  <li><a href="#tables" id="toc-tables" class="nav-link" data-scroll-target="#tables">Tables</a>
-  <ul class="collapse">
-  <li><a href="#findings-plan-step-1b" id="toc-findings-plan-step-1b" class="nav-link" data-scroll-target="#findings-plan-step-1b">Findings (plan step 1b)</a></li>
-  <li><a href="#stability-of-the-candidate-defaults" id="toc-stability-of-the-candidate-defaults" class="nav-link" data-scroll-target="#stability-of-the-candidate-defaults">Stability of the candidate defaults</a></li>
-  </ul></li>
-  <li><a href="#normalizations" id="toc-normalizations" class="nav-link" data-scroll-target="#normalizations">Normalizations</a></li>
-  <li><a href="#raw-content-the-evidence" id="toc-raw-content-the-evidence" class="nav-link" data-scroll-target="#raw-content-the-evidence">Raw content: the evidence</a></li>
-  <li><a href="#upstream-issues" id="toc-upstream-issues" class="nav-link" data-scroll-target="#upstream-issues">Upstream issues</a></li>
-  <li><a href="#versioning" id="toc-versioning" class="nav-link" data-scroll-target="#versioning">Versioning</a></li>
-  <li><a href="#distribution" id="toc-distribution" class="nav-link" data-scroll-target="#distribution">Distribution</a></li>
-  <li><a href="#licence" id="toc-licence" class="nav-link" data-scroll-target="#licence">Licence</a></li>
-  <li><a href="#plan" id="toc-plan" class="nav-link" data-scroll-target="#plan">Plan</a></li>
-  <li><a href="#open-questions" id="toc-open-questions" class="nav-link" data-scroll-target="#open-questions">Open questions</a></li>
-  </ul>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li><a href="#goals" id="toc-goals" class="nav-link active" data-scroll-target="#goals">Goals</a></li>
+<li><a href="#guard-algorithm" id="toc-guard-algorithm" class="nav-link" data-scroll-target="#guard-algorithm">Guard algorithm</a></li>
+<li><a href="#architecture" id="toc-architecture" class="nav-link" data-scroll-target="#architecture">Architecture</a>
+<ul class="collapse">
+<li><a href="#panblack-core-library" id="toc-panblack-core-library" class="nav-link" data-scroll-target="#panblack-core-library"><code>panblack-core</code> (library)</a></li>
+<li><a href="#panblack-cli-native-static-binary" id="toc-panblack-cli-native-static-binary" class="nav-link" data-scroll-target="#panblack-cli-native-static-binary"><code>panblack</code> (CLI, native static binary)</a></li>
+<li><a href="#wasm-builds" id="toc-wasm-builds" class="nav-link" data-scroll-target="#wasm-builds">wasm builds</a></li>
+<li><a href="#checks-render-with-pandocs-defaults" id="toc-checks-render-with-pandocs-defaults" class="nav-link" data-scroll-target="#checks-render-with-pandocs-defaults">Checks render with pandoc’s defaults</a></li>
+<li><a href="#notebooks" id="toc-notebooks" class="nav-link" data-scroll-target="#notebooks">Notebooks</a></li>
+<li><a href="#cache" id="toc-cache" class="nav-link" data-scroll-target="#cache">Cache</a></li>
+</ul></li>
+<li><a href="#formatter-options" id="toc-formatter-options" class="nav-link" data-scroll-target="#formatter-options">Formatter options</a></li>
+<li><a href="#recommended-defaults-the-evidence" id="toc-recommended-defaults-the-evidence" class="nav-link" data-scroll-target="#recommended-defaults-the-evidence">Recommended defaults: the evidence</a></li>
+<li><a href="#tables" id="toc-tables" class="nav-link" data-scroll-target="#tables">Tables</a>
+<ul class="collapse">
+<li><a href="#findings-plan-step-1b" id="toc-findings-plan-step-1b" class="nav-link" data-scroll-target="#findings-plan-step-1b">Findings (plan step 1b)</a></li>
+<li><a href="#stability-of-the-candidate-defaults" id="toc-stability-of-the-candidate-defaults" class="nav-link" data-scroll-target="#stability-of-the-candidate-defaults">Stability of the candidate defaults</a></li>
+</ul></li>
+<li><a href="#normalizations" id="toc-normalizations" class="nav-link" data-scroll-target="#normalizations">Normalizations</a></li>
+<li><a href="#raw-content-the-evidence" id="toc-raw-content-the-evidence" class="nav-link" data-scroll-target="#raw-content-the-evidence">Raw content: the evidence</a></li>
+<li><a href="#upstream-issues" id="toc-upstream-issues" class="nav-link" data-scroll-target="#upstream-issues">Upstream issues</a></li>
+<li><a href="#versioning" id="toc-versioning" class="nav-link" data-scroll-target="#versioning">Versioning</a></li>
+<li><a href="#distribution" id="toc-distribution" class="nav-link" data-scroll-target="#distribution">Distribution</a></li>
+<li><a href="#licence" id="toc-licence" class="nav-link" data-scroll-target="#licence">Licence</a></li>
+<li><a href="#plan" id="toc-plan" class="nav-link" data-scroll-target="#plan">Plan</a></li>
+<li><a href="#open-questions" id="toc-open-questions" class="nav-link" data-scroll-target="#open-questions">Open questions</a></li>
+</ul>
 </nav>
-    </div>
+</div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
-
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Design notes</h1>
 </div>
-
 <div>
   <div class="description">
-    Why panblack is built the way it is, with the experiments, measurements and upstream issues behind each choice.
+Why panblack is built the way it is, with the experiments, measurements and upstream issues behind each choice.
   </div>
 </div>
-
-
 <div class="quarto-title-meta">
-
-    
-  
-    
-  </div>
-  
-
-
+</div>
 </header>
-
-
 <p>These notes are for working on panblack: the reasoning and the evidence behind its design. What panblack promises and how to use it are in the Guide, starting from <a href="../guide/philosophy.html">Core philosophy</a>; this page doesn’t repeat them. How to build, test and release is in <a href="../developer/development.html">Development</a>.</p>
 <section id="goals" class="level1">
 <h1>Goals</h1>
@@ -438,22 +417,22 @@ ul.task-list li input[type="checkbox"] {
 <p>The semantics are 0.x’s <code>require_idempotence_format</code>, with its parts named (see <a href="../guide/philosophy.html#several-targets-at-once">the checks</a>). <code>fmt(x) = write(parse(x))</code>, and a check <code>t</code> passes when <code>render(parse(x), t) == render(parse(fmt(x)), t)</code>, compared with surrounding whitespace stripped, as in 0.x.</p>
 <pre><code>A   = parse(src)
 out = write(A)
-A'  = parse(out)
-if A == A'                                    -&gt; accept (fast path; no checks run)
-elif all(strip(render(A,c)) == strip(render(A',c))
+A&#39;  = parse(out)
+if A == A&#39;                                    -&gt; accept (fast path; no checks run)
+elif all(strip(render(A,c)) == strip(render(A&#39;,c))
          for c in checks)                     -&gt; accept
 else                                          -&gt; reject, report the failed checks
-# render(_, source) = write, so the stability check reuses the parsed A and A'</code></pre>
+# render(_, source) = write, so the stability check reuses the parsed A and A&#39;</code></pre>
 <p>Compared with 0.x (1 + 2N pandoc processes, each re-parsing), this parses twice, writes once, and runs the checks only when the fast path fails. Implementation: <code>Panblack.Guard</code>, in <code>PandocPure</code>.</p>
 <p><strong>The fast path, measured.</strong> With <code>panblack --no-cache -v</code> (whose report says when the checks, rather than AST equality, accepted a reformatted file), on the golden corpus (1139 files of pandoc 3.13’s own markdown) and on Quarto’s documentation (552 pages, described with the test corpora under <a href="#licence">Licence</a>):</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -533,11 +512,11 @@ else                                          -&gt; reject, report the failed ch
 <p><strong>A wrap-insensitive fast path: measured, not adopted.</strong> The recommended settings already include the five <a href="../guide/markdown.html#normalizations">normalizations</a>, which change what is accepted. A different kind would apply only to the two ASTs compared for the fast path, so it could only skip rendering the checks, never change what is accepted. The one that matters is wrapping: with <code>wrap: auto</code>, nearly every file is accepted through the checks, because reflowing swaps <code>SoftBreak</code> and <code>Space</code>. Measured with a build whose fast path compares the ASTs with every <code>SoftBreak</code> replaced by <code>Space</code> (same corpora, <code>panblack init</code> with <code>wrap: auto</code>, <code>--no-cache -j1</code>):</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -637,8 +616,8 @@ else                                          -&gt; reject, report the failed ch
 <p>The options a profile may set (<a href="../guide/markdown.html#options">Options</a>) were taken from pandoc 3.10.2’s source, and still hold for 3.13: the <code>ReaderOptions</code> fields that the Markdown and CommonMark readers use, and the <code>WriterOptions</code> fields that the Markdown writer uses. <code>pandoc:</code> is parsed by pandoc’s own defaults-file parser after checking its keys, which is why the config needs no parsing dependency beyond the YAML library pandoc already uses: <code>yamlet</code> (YAML 1.2) since pandoc 3.13, so the config and the <code>pandoc:</code> options in it are read alike (<code>yes</code> is a string, a duplicate key is an error).</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -672,13 +651,13 @@ else                                          -&gt; reject, report the failed ch
 <p>The recommended settings and the reasons for each are in <a href="../guide/markdown.html#formatting-a-source-not-writing-markdown">Formatting markdown</a>. The runs behind them, on the corpus described in <a href="#stability-of-the-candidate-defaults">Stability of the candidate defaults</a>, at 72 columns with widths reset:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -886,8 +865,8 @@ else                                          -&gt; reject, report the failed ch
 <p><strong>The problem.</strong> pandoc markdown has a native and an attribute syntax for raw HTML and TeX, the reader maps both to the same <code>RawBlock</code>/<code>RawInline</code>, and the writer picks one syntax per kind of element from the <code>to</code> extensions: inlines prefer the attribute form, blocks the native one (<a href="#upstream-issues">upstream issue 10</a>). No <code>to</code> setting keeps both styles as typed. Tried first, each with its own flaw:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -918,13 +897,13 @@ else                                          -&gt; reject, report the failed ch
 <p><strong>The policies, measured</strong> with checks <code>[source, html, latex]</code>, the recommended settings, <code>--no-cache -j1</code>, on the golden corpus (1139 files) and Quarto’s documentation (552 pages), read as pandoc markdown and as <code>commonmark_x-smart</code> (neither is written for CommonMark, so the second is a stress test):</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1002,7 +981,7 @@ else                                          -&gt; reject, report the failed ch
 <li>The slowest file is pandoc’s 1.3 MB <code>changelog.md</code> read as <code>commonmark_x</code>: 9.1 s with <code>auto</code>, 5.7 s with <code>native</code>.</li>
 </ul>
 <p><strong>Rules every policy but <code>attribute</code> and <code>pandoc</code> applies</strong>, as they need no reread: formats the writer has no native syntax for; <code>latex</code> elements (native TeX reads as <code>tex</code>, so a <code>latex</code> element was typed in the attribute form; HTML has no such tell); TeX whose <code>\begin</code>/<code>\end</code> don’t balance; in CommonMark, HTML blocks containing a blank line.</p>
-<p><strong><code>auto</code>’s rounds.</strong> Each round writes the file, reads it back, aligns the raw elements read back with the original ones as <code>diff</code> aligns lines (the <code>Diff</code> library, already used for <code>--diff</code>), and switches every original element without a match to the attribute form. One round fixes all the elements that fail on their own; a second is needed only when fixing one exposes another, e.g.&nbsp;a TeX block that had swallowed it. Rounds needed: 19 files took one and none took more on pandoc’s corpus as pandoc markdown; on Quarto’s pages 70 took one and 15 two as pandoc markdown, 81 and 7 as <code>commonmark_x</code>; a file with 400 <code>{=html}</code> fragments took two, in 0.07 s. The limit is 10 rounds, then every raw block in the attribute form, then everything.</p>
+<p><strong><code>auto</code>’s rounds.</strong> Each round writes the file, reads it back, aligns the raw elements read back with the original ones as <code>diff</code> aligns lines (the <code>Diff</code> library, already used for <code>--diff</code>), and switches every original element without a match to the attribute form. One round fixes all the elements that fail on their own; a second is needed only when fixing one exposes another, e.g. a TeX block that had swallowed it. Rounds needed: 19 files took one and none took more on pandoc’s corpus as pandoc markdown; on Quarto’s pages 70 took one and 15 two as pandoc markdown, 81 and 7 as <code>commonmark_x</code>; a file with 400 <code>{=html}</code> fragments took two, in 0.07 s. The limit is 10 rounds, then every raw block in the attribute form, then everything.</p>
 <p><strong>Rejected designs:</strong></p>
 <ul>
 <li>Testing each element alone (write it, read it back alone): no faster on these corpora (7.6 s on pandoc’s corpus), since every raw inline is tested, and it misses context, such as a TeX environment swallowing the next paragraph.</li>
@@ -1029,24 +1008,24 @@ $ pandoc -f native -t markdown-simple_tables-multiline_tables --wrap=preserve so
        text     |</code></pre>
 <p>Code: <code>Writers/Markdown/Table.hs</code>. In practice this hits any grid table with a wrapped cell once its widths are reset.</p></li>
 <li><p><strong>Code blocks without attributes are always written as indented code</strong>, even when <code>fenced_code_blocks</code> or <code>backtick_code_blocks</code> is enabled (<code>blockToMarkdown'</code>, <code>CodeBlock</code> case: fenced only if <code>attribs /= nullAttr</code>). Indented code can’t hold leading or trailing blank lines, so those are lost:</p>
-<pre><code>$ printf '```\ncode\n\n```\n' | pandoc -t native    # CodeBlock "code\n"
-$ printf '```\ncode\n\n```\n' | pandoc -t markdown  # "    code"</code></pre>
+<pre><code>$ printf &#39;```\ncode\n\n```\n&#39; | pandoc -t native    # CodeBlock &quot;code\n&quot;
+$ printf &#39;```\ncode\n\n```\n&#39; | pandoc -t markdown  # &quot;    code&quot;</code></pre>
 <p>It also forces <code>&lt;!-- --&gt;</code> between a list and a following code block. Proposal: use a fence whenever one of those extensions is on, or at least whenever the code has leading or trailing blank lines.</p></li>
 <li><p><strong>Example lists are written as <code>(1)</code></strong>, not <code>(@)</code>: <code>orderedListMarkers</code> (<code>Writers/Shared.hs</code>) writes numbers for the <code>Example</code> style, so the list becomes a decimal list (<code>class="example"</code> is lost).</p>
-<pre><code>$ printf '(@) a\n(@) b\n' | pandoc -t markdown     # (1) a / (2) b</code></pre></li>
+<pre><code>$ printf &#39;(@) a\n(@) b\n&#39; | pandoc -t markdown     # (1) a / (2) b</code></pre></li>
 <li><p><strong><code>#.</code> lists are written as <code>1.</code></strong>: the <code>DefaultStyle</code>/<code>DefaultDelim</code> list becomes <code>Decimal</code>/<code>Period</code> (<code>&lt;ol&gt;</code> becomes <code>&lt;ol type="1"&gt;</code>). Same code path as 3.</p>
-<pre><code>$ printf '#. a\n#. b\n' | pandoc -t markdown       # 1. a / 2. b</code></pre></li>
+<pre><code>$ printf &#39;#. a\n#. b\n&#39; | pandoc -t markdown       # 1. a / 2. b</code></pre></li>
 <li><p><strong><code>smart</code>’s non-breaking space after abbreviations is written out.</strong> The writer’s <code>unsmartify</code> undoes curly quotes and dashes, but not the non-breaking space the reader inserts after abbreviations.</p>
-<pre><code>$ printf 'See p. 30.\n' | pandoc -t markdown | cat -A   # See p.M-BM- 30.</code></pre></li>
+<pre><code>$ printf &#39;See p. 30.\n&#39; | pandoc -t markdown | cat -A   # See p.M-BM- 30.</code></pre></li>
 <li><p><strong>A link URL containing an unbalanced <code>)</code> isn’t escaped.</strong></p>
-<pre><code>$ printf '[link](/hithere\\))\n' | pandoc -t markdown   # [link](/hithere))</code></pre>
+<pre><code>$ printf &#39;[link](/hithere\\))\n&#39; | pandoc -t markdown   # [link](/hithere))</code></pre>
 <p>This reads back as a link to <code>/hithere</code> followed by a literal <code>)</code>.</p></li>
 <li><p><strong>Fixed in pandoc 3.12 (<a href="https://github.com/jgm/pandoc/issues/11927">jgm/pandoc#11927</a>).</strong> <strong>The commonmark writer drops the parentheses in <code>\\(...\\)</code></strong> (found on notebooks written for MathJax). The text is read correctly, as <code>Str "\\(a\\)"</code>, but written without the parentheses, so it reads back as <code>\a\</code>:</p>
-<pre><code>$ printf '%s\n' 'x \\(a\\) y' | pandoc -f gfm -t gfm   # x \\a\\ y</code></pre></li>
+<pre><code>$ printf &#39;%s\n&#39; &#39;x \\(a\\) y&#39; | pandoc -f gfm -t gfm   # x \\a\\ y</code></pre></li>
 <li><p><strong>Fixed in pandoc 3.13 (<a href="https://github.com/jgm/pandoc/issues/11987">jgm/pandoc#11987</a>).</strong> <strong>The commonmark writer drops the info string <code>text</code></strong>, so the <code>text</code> class is lost (<code>&lt;pre class="text"&gt;</code> becomes <code>&lt;pre&gt;</code>). Other languages are kept.</p>
-<pre><code>$ printf '```text\nx\n```\n' | pandoc -f gfm -t gfm       # ```</code></pre></li>
+<pre><code>$ printf &#39;```text\nx\n```\n&#39; | pandoc -f gfm -t gfm       # ```</code></pre></li>
 <li><p><strong>An empty div is dropped.</strong> A div with no content, such as the <code>::: {#refs}</code> placeholder that says where citeproc puts the bibliography, isn’t written at all, so it reads back as nothing. Checked with pandoc 3.10.2, 3.12.1 and 3.13.</p>
-<pre><code>$ printf 'Text.\n\n::: {#refs}\n:::\n' | pandoc -t markdown    # Text.</code></pre></li>
+<pre><code>$ printf &#39;Text.\n\n::: {#refs}\n:::\n&#39; | pandoc -t markdown    # Text.</code></pre></li>
 <li><p><strong>Raw HTML and TeX blocks are written natively, even when that reads back as something else.</strong> The markdown writer chooses the syntax for raw content differently for inlines and blocks. A <code>RawInline</code> is written in the attribute form whenever <code>raw_attribute</code> is on (<code>Writers/Markdown/Inline.hs</code>, <code>RawInline</code> case), but a <code>RawBlock</code> of HTML or TeX is written natively whenever <code>raw_html</code> / <code>raw_tex</code> is on, and uses the attribute form only otherwise (<code>Writers/Markdown.hs</code>, <code>blockToMarkdown'</code>, <code>RawBlock</code> case). Native is only safe for a fragment that reads back as the same block, and fragments are exactly what a raw block selected per output format holds. Here an unbalanced <code>\begin</code> is written natively, and read back as one TeX block that swallows the paragraph, so it disappears from the html:</p>
 <pre><code>$ cat up10.md
 ```{=latex}
@@ -1059,7 +1038,7 @@ Text.
 \end{flushright}
 ```
 $ pandoc -t markdown up10.md | pandoc -t native
-[ RawBlock (Format "tex") "\\begin{flushright}\n\nText.\n\n\\end{flushright}" ]
+[ RawBlock (Format &quot;tex&quot;) &quot;\\begin{flushright}\n\nText.\n\n\\end{flushright}&quot; ]
 $ pandoc -t markdown up10.md | pandoc -t html     # (nothing; was &lt;p&gt;Text.&lt;/p&gt;)</code></pre>
 <p>HTML fragments fail the same way: <code>&lt;div style="..."&gt;</code> written natively reads back as the start of a div. Natively written blocks are also not separated by a blank line, so an HTML block and a TeX block run together. Proposal: write a <code>RawBlock</code> in the attribute form whenever <code>raw_attribute</code> is on, as for inlines; or, more conservatively, whenever the native form doesn’t read back as the same block. Found with <a href="../guide/markdown.html#raw-content">these examples</a>; panblack rejects such files rather than damaging them, so they are never formatted.</p></li>
 </ol>
@@ -1143,7 +1122,7 @@ $ pandoc -t markdown up10.md | pandoc -t html     # (nothing; was &lt;p&gt;Text.
 <td>done</td>
 </tr>
 <tr class="odd">
-<td>ipynb: partial formatting and the whole-notebook check (see <a href="../guide/notebooks.html#how-a-notebook-is-formatted">How a notebook is formatted</a>). Three things to revisit: a notebook paired with a markdown file that nothing renders as one document (e.g.&nbsp;kept only for diffs) is still rejected for footnotes numbered across cells, which may call for <code>ipynb.whole-notebook-check: never</code>; without the check, a cell holding only a link reference definition becomes empty, which is faithful per cell but deletes what the author wrote, so it might be rejected instead; and a partly reformatted file exits 2 on every run until its kept cells are fixed by hand</td>
+<td>ipynb: partial formatting and the whole-notebook check (see <a href="../guide/notebooks.html#how-a-notebook-is-formatted">How a notebook is formatted</a>). Three things to revisit: a notebook paired with a markdown file that nothing renders as one document (e.g. kept only for diffs) is still rejected for footnotes numbered across cells, which may call for <code>ipynb.whole-notebook-check: never</code>; without the check, a cell holding only a link reference definition becomes empty, which is faithful per cell but deletes what the author wrote, so it might be rejected instead; and a partly reformatted file exits 2 on every run until its kept cells are fixed by hand</td>
 <td>per cell, keep rejected cells; whole-notebook check only when paired with markdown</td>
 <td>usage</td>
 </tr>
@@ -1189,14 +1168,11 @@ $ pandoc -t markdown up10.md | pandoc -t html     # (nothing; was &lt;p&gt;Text.
 </tr>
 </tbody>
 </table>
-
-
 </section>
-
 </main> <!-- /main -->
-<!-- SHARED FILE from https://github.com/ickc/quarto-template. Do not edit it in
-a site: it is overwritten when the site is synced with the template. -->
-<script>
+<!-- From https://github.com/ickc/quarto-template, the site's template while Quarto built it; now this site's own. -->
+<script>//<![CDATA[
+
   // The table of contents on a phone. Below 768px Quarto hides every TOC
   // (nav[role=doc-toc]) along with the whole margin column, and offers nothing
   // in its place on a site without a website sidebar — and even with one, its
@@ -1359,9 +1335,11 @@ a site: it is overwritten when the site is synced with the template. -->
       if (mq.matches) close();
     });
   });
-</script>
-<!-- SHARED FILE from https://github.com/ickc/quarto-template (the post graph, opt-in): do not edit it in a site. -->
-<script>
+
+//]]></script>
+<!-- From https://github.com/ickc/quarto-template, the site's template while Quarto built it; now this site's own. (The post graph.) -->
+<script>//<![CDATA[
+
   // The page's own graph card, from paragraphic (https://github.com/ickc/paragraphic),
   // whose post-render step writes paragraphic-local.js, paragraphic.css and
   // graph.json into the site root. They are loaded from the page's offset to
@@ -1378,8 +1356,10 @@ a site: it is overwritten when the site is synced with the template. -->
     js.src = root + "paragraphic-local.js";
     document.head.append(css, js);
   });
-</script>
-<script id="quarto-html-after-body" type="application/javascript">
+
+//]]></script>
+<script id="quarto-html-after-body" type="application/javascript">//<![CDATA[
+
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
@@ -1899,8 +1879,9 @@ a site: it is overwritten when the site is synced with the template. -->
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  
+//]]></script>
+<script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
@@ -1908,17 +1889,14 @@ a site: it is overwritten when the site is synced with the template. -->
   <div class="nav-footer">
     <div class="nav-footer-left">
 <p>© 2021–2026 Kolen Cheung · GPL-2.0-or-later</p>
-</div>   
+    </div>
     <div class="nav-footer-center">
-      &nbsp;
+      &#160;
     </div>
     <div class="nav-footer-right">
-      &nbsp;
+      &#160;
     </div>
   </div>
 </footer>
-
-
-
-
-</body></html>
+</body>
+</html>
