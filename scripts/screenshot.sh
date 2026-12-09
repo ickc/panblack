@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Screenshot a page of the rendered docs site (docs/_site), to check a visual
+# Screenshot a page of the rendered docs site (docs/output), to check a visual
 # change rather than guess at it.
 #
-#   scripts/screenshot.sh <path-under-_site> <out.png>
+#   scripts/screenshot.sh <path-under-output> <out.png>
 #
 # Examples:
 #   scripts/screenshot.sh index.html /tmp/home.png
@@ -16,15 +16,15 @@
 # that id, under the page title. Scrolling to a #fragment does not work: the
 # headless shell captures a blank page.
 #
-# Requires a headless browser, installed once per machine with:
-#   quarto install chrome-headless-shell
-# It lands in ~/.local/share/quarto/; nothing is added to this repo.
+# Requires a headless browser: CHROME_HEADLESS_SHELL, or the one Quarto's
+# `quarto install chrome-headless-shell` put in ~/.local/share/quarto/ (once
+# per machine; nothing is added to this repo).
 #
-# Render before shooting: `pixi run build`.
+# Build before shooting: `pixi run build`.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SITE="${REPO}/docs/_site"
+SITE="${REPO}/docs/output"
 CHS="${CHROME_HEADLESS_SHELL:-${HOME}/.local/share/quarto/chrome-headless-shell/chrome-headless-shell-linux64/chrome-headless-shell}"
 PORT="${SCREENSHOT_PORT:-21577}"
 SIZE="${SCREENSHOT_SIZE:-1400,1400}"
@@ -50,7 +50,7 @@ out="${2}"
 
 if [[ ! -x ${CHS} ]]; then
 	echo "no headless browser at ${CHS}" >&2
-	echo "install it with: quarto install chrome-headless-shell" >&2
+	echo "set CHROME_HEADLESS_SHELL to a chrome-headless-shell" >&2
 	exit 1
 fi
 if [[ ! -f ${SITE}/${path} ]]; then
@@ -80,7 +80,7 @@ PY
 	path="${copy}"
 fi
 
-# Serve over HTTP rather than file://, where Quarto keeps the colour scheme
+# Serve over HTTP rather than file://, where the site keeps the colour scheme
 # toggle in memory instead of localStorage. Fully detach the server (own
 # session, all three fds closed); otherwise it holds this script's stdout open.
 if ! curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/" 2>/dev/null; then
@@ -107,7 +107,7 @@ shoot() {
 shoot --screenshot="${out}" 2>&1 |
 	grep -viE 'devtools|bytes written|Fontconfig|CONSOLE|:WARNING:' || true
 
-# Quarto marks the theme it chose on <body>.
+# The site marks the theme it chose on <body>.
 if [[ ${THEME} == dark ]]; then
 	dom="$(shoot --dump-dom 2>/dev/null)"
 	if ! grep -q '<body[^>]*quarto-dark' <<<"${dom}"; then
