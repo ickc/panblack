@@ -1,4 +1,3 @@
 /media/dot/*.svg
-# para.site: the built site and its record store
+# the built site
 /output/
-/.para/

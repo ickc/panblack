@@ -107,10 +107,10 @@ shoot() {
 shoot --screenshot="${out}" 2>&1 |
 	grep -viE 'devtools|bytes written|Fontconfig|CONSOLE|:WARNING:' || true
 
-# The site marks the theme it chose on <body>.
+# The site's mode button is pressed when the page is dark.
 if [[ ${THEME} == dark ]]; then
 	dom="$(shoot --dump-dom 2>/dev/null)"
-	if ! grep -q '<body[^>]*quarto-dark' <<<"${dom}"; then
+	if ! grep -oE '<button[^>]*class="mode"[^>]*>' <<<"${dom}" | grep -q 'aria-pressed="true"'; then
 		echo "asked for dark, but the page rendered light: ${out} is not a dark shot" >&2
 		exit 1
 	fi

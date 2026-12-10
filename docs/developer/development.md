@@ -19,7 +19,7 @@ How to work on panblack. Why it is the way it is, with the experiments behind ea
 | `cabal.project`, `cabal.project.wasm` | native and wasm builds; `index-state` pins the Hackage snapshot |
 | `pins.env` | the toolchain versions CI builds with |
 | `scripts/` | the CI build scripts, and the docs screenshot script |
-| `docs/` | this site (para.site) |
+| `docs/` | this site (para) |
 
 # Build and test
 
@@ -104,16 +104,18 @@ cabal upload --token=... --documentation --publish dist-newstyle/panblack-X-docs
 
 # Docs
 
-This site is built by [para.site](https://github.com/ickc/parasite) (`docs/parasite.toml`; Quarto until December 2026, to the same pages), in `docs/`, with para.site and Graphviz from pixi:
+This site is built by [para](https://github.com/ickc/parasite-rs) (`docs/parasite.toml`; Quarto, then the Python para.site, until December 2026), in `docs/`, on para's own theme, with Graphviz from pixi:
 
 ```bash
-pixi run serve    # live preview at http://localhost:5500/, rebuilt on save
-pixi run build    # build to docs/output (only what changed)
-pixi run preview  # rebuild on save into docs/output, serving nothing
-pixi run clean    # remove the rendered site and diagrams
+pixi run para-install  # once per machine: para into ~/.local/opt/para (again to update)
+pixi run build         # build to docs/output (only what changed); para serves nothing yet
+pixi run check         # every built page well-formed XHTML
+pixi run clean-media   # remove the rendered diagrams
 ```
 
+`changelog.md` includes the repository's `CHANGELOG.md`, outside `docs/`, which para reads only for a site it trusts: run `~/.local/opt/para/bin/para trust docs` once (the workflow does).
+
 - **Audiences.** Home is for deciding whether panblack fits. The Guide is for users, one page per job. The developer pages are for working on panblack: this page is how, and the design notes are why, with the evidence. Put a fact on the page of the reader who needs it, and link to it from elsewhere rather than repeating it.
-- **Diagrams** are Graphviz: a `.dot` file in `docs/media/dot/`, rendered to SVG by `pixi run build-media` (which `build`, `preview` and `serve` run first) with cairo, which draws the labels as outlines in TeX Gyre Schola, so readers need no font. The SVGs are not committed. On the dark theme they get a white backdrop (`shared.scss`, from [ickc/quarto-template](https://github.com/ickc/quarto-template), which also supplies `docs/_quarto.yml`: the site's own settings are in `docs/_quarto-site.yml`).
+- **Diagrams** are Graphviz: a `.dot` file in `docs/media/dot/`, rendered to SVG by `pixi run build-media` (which `build` runs first) with cairo, which draws the labels as outlines in TeX Gyre Schola, so readers need no font. The SVGs are not committed. On the dark theme they get a white backdrop (`docs/site.css`).
 - **Checking a visual change:** `scripts/screenshot.sh PAGE OUT.png` shoots a rendered page in a headless browser (`CHROME_HEADLESS_SHELL`, or the one `quarto install chrome-headless-shell` installed). `SCREENSHOT_THEME=dark` shoots the dark theme, and `SCREENSHOT_SECTION=ID` a copy of the page with only that section.
 - The site is published to GitHub Pages from `main` by `.github/workflows/docs.yml`.
