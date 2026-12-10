@@ -1,0 +1,264 @@
+/* para.site's `para` theme. One file, no framework. Colours are custom
+   properties, each a light-dark() pair: the system's mode, or the one the
+   toggle chose (html[data-theme]). Every pair is tested for contrast
+   (WCAG AA) by scripts/a11y. A site's own style sheet comes after this one
+   and may set any property here (--font-body, --font-mono, --measure). */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #161616);
+  --fg: light-dark(#1c1c1c, #e4e4e4);
+  --muted: light-dark(#5c5c5c, #a6a6a6);
+  --line: light-dark(#d4d4d4, #3d3d3d);
+  --link: light-dark(#0a4fa8, #8cb8f5);
+  --code-bg: light-dark(#f2f2f2, #262626);
+  --mark: light-dark(#fff1a6, #4d4100);
+  --note: light-dark(#0a5ab0, #74b2f2);
+  --tip: light-dark(#1b7134, #63c27a);
+  --warning: light-dark(#8a5a00, #d7a33a);
+  --important: light-dark(#6e3fc6, #b9a0f0);
+  --caution: light-dark(#b3261e, #f08a80);
+  /* the families font.kolen.dev's faces.css declares (the page's head
+     links it), with fallbacks: they hold if font.kolen.dev is
+     unreachable */
+  --font-body: "TeX Gyre Schola", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --measure: 46rem;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* the page */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  /* (about 17px and 1.45: shared.scss's, tuned against Schola) */
+  font: 1.0625rem/1.45 var(--font-body);
+  overflow-wrap: break-word;
+}
+a { color: var(--link); text-underline-offset: 0.15em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.skip { position: absolute; left: -100vw; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 2; background: var(--bg); padding: 0.5rem; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 0.5em; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+img, svg, video { max-width: 100%; height: auto; }
+hr { border: 0; border-top: 1px solid var(--line); }
+mark { background: var(--mark); color: inherit; padding: 0 0.15em; border-radius: 0.2em; }
+blockquote { margin: 1rem 0; padding: 0 1rem; border-left: 3px solid var(--line); color: var(--fg); }
+dt { font-weight: bold; }
+/* Schola has no polytonic Greek: Gentium (faces.css's too), in a span of
+   lang el, as shared.scss has it */
+:lang(el) { font-family: "Gentium", var(--font-body); }
+sup, sub { line-height: 0; }
+
+/* the bar: the site's name, its links and menus, search, the mode */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: bold; color: var(--fg); text-decoration: none; }
+.brand img { height: 2rem; vertical-align: middle; }
+.bar nav { flex: 1; }
+@media (max-width: 40rem) { .bar nav { order: 3; flex-basis: 100%; } }
+.bar nav > ul { display: flex; flex-wrap: wrap; gap: 0 0.25rem; }
+.bar ul, .side ul, .toc ul, .repo ul { list-style: none; margin: 0; padding: 0; }
+.bar nav > ul > li > a, .bar nav > ul > li > span, .bar summary { display: block; padding: 0.3rem 0.5rem; }
+.bar a { text-decoration: none; }
+.bar a:hover, .side a:hover, .toc a:hover { text-decoration: underline; }
+.bar details { position: relative; }
+.bar details > ul {
+  position: absolute;
+  z-index: 1;
+  min-width: 16rem;
+  max-width: min(28rem, 90vw);
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 0.3rem 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.2);
+}
+.bar details li > a, .bar details li > span { display: block; padding: 0.25rem 1rem; }
+.bar details li > span { color: var(--muted); font-size: 0.875rem; font-weight: bold; }
+.bar nav > ul > li > span { color: var(--muted); }
+.bar summary { list-style: none; }
+.bar summary::-webkit-details-marker { display: none; }
+.bar summary::after { content: " ▾"; }
+.sep hr { margin: 0.3rem 0; }
+summary { cursor: pointer; }
+.search input {
+  width: 10rem;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 0.3rem;
+}
+button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+.mode { padding: 0.1rem 0.45rem; }
+[aria-current="page"] { font-weight: bold; color: var(--fg); }
+
+/* the layout: the sidebar, the content, the contents; one column when
+   narrow, the folds first */
+.page { padding: 0 1rem; max-width: 80rem; margin: 0 auto; }
+main { max-width: var(--measure); margin: 0 auto; min-width: 0; }
+/* lines further apart than the body's: each link a 24px target (WCAG 2.2) */
+.side, .toc { margin: 0.75rem 0; font-size: 0.9rem; line-height: 1.55; }
+.side > summary, .toc > summary { color: var(--muted); font-weight: bold; padding: 0.2rem 0; }
+.side li, .toc li { margin: 0.15rem 0; }
+.side ul ul, .toc ul ul { padding-left: 0.9rem; }
+.side details > summary { font-weight: bold; padding: 0.15rem 0; }
+.toc a, .side a { text-decoration: none; }
+/* the sidebar opened as remembered (para.js): its link not shown while
+   its list is fetched */
+[data-side="open"] .side[data-src] > nav { visibility: hidden; }
+.repo { margin: 0.75rem 0; font-size: 0.85rem; }
+.repo a { display: inline-block; padding: 0.2rem 0; }
+#margin { display: none; }
+@media (min-width: 64rem) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) 15rem;
+    grid-template-areas: "main aside";
+    justify-content: center;
+    align-items: start;
+    gap: 0 2.5rem;
+  }
+  .page:has(> .side) {
+    grid-template-columns: 15rem minmax(0, var(--measure)) 15rem;
+    grid-template-areas: "side main aside";
+  }
+  main { grid-area: main; margin: 0; }
+  .page > .side { grid-area: side; }
+  .aside { grid-area: aside; }
+  .page > .side, .aside { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 1rem 0; margin: 0; }
+  #margin { display: block; }
+}
+
+/* the title block */
+.title-block { margin: 1.5rem 0 1.5rem; }
+.title-block .title { margin: 0 0 0.3rem; }
+.subtitle { font-size: 1.2rem; color: var(--muted); margin: 0 0 0.5rem; }
+.description { margin: 0.5rem 0; }
+.meta, .outputs { margin: 0.25rem 0; color: var(--muted); font-size: 0.9rem; }
+.meta > span { font-weight: bold; margin-right: 0.3rem; }
+.abstract { margin: 1rem 0 0; }
+.abstract-title { font-size: 1rem; margin: 0 0 0.3rem; }
+.categories, .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.85rem; }
+.categories li, .tags li { border: 1px solid var(--line); border-radius: 1rem; padding: 0 0.6rem; }
+/* a listing: the derived pages' (ul.listing) and a page's own (div.listing) */
+ul.listing, div.listing > ul { padding-left: 1.2rem; }
+.listing li { margin: 0.5rem 0; }
+.listing time, .listing .date { color: var(--muted); }
+
+/* previous and next; the footer */
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin: 2.5rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pager a[rel="next"] { text-align: right; }
+.foot { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
+.foot p { margin: 0.25rem 0; }
+
+/* tables */
+table { border-collapse: collapse; margin: 1rem 0; display: block; overflow-x: auto; max-width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
+th { border-bottom: 2px solid var(--muted); }
+caption { color: var(--muted); text-align: left; padding: 0.3rem 0; }
+
+/* code: inline on its chip, blocks with a copy button; the highlighter's
+   tokens (pandoc's classes), each pair tested on --code-bg */
+code, pre { font-family: var(--font-mono); font-size: 0.9em; }
+code { background: var(--code-bg); color: inherit; padding: 0.1em 0.25em; border-radius: 0.2em; }
+pre { background: var(--code-bg); padding: 0.75rem 1rem; overflow-x: auto; border-radius: 0.3rem; line-height: 1.4; margin: 0; }
+pre code { padding: 0; background: none; font-size: 1em; }
+.code { position: relative; margin: 1rem 0; }
+.copy { position: absolute; top: 0.3rem; right: 0.3rem; font-size: 0.8rem; padding: 0 0.4rem; opacity: 0.85; }
+div.sourceCode { margin: 0; }
+code span.kw, code span.cf, code span.im { color: light-dark(#7a2899, #dcb4ec); }
+code span.dt, code span.dv, code span.bn, code span.fl, code span.cn, code span.pp,
+code span.sc, code span.ss, code span.bu, code span.ex { color: light-dark(#8a4b00, #f2b45a); }
+code span.st, code span.ch, code span.vs { color: light-dark(#17631a, #a6dc7c); }
+code span.co, code span.do, code span.an, code span.cv, code span.in { color: light-dark(#5b5b5b, #b9b5a0); font-style: italic; }
+code span.fu, code span.at { color: light-dark(#035f8a, #72cfe8); }
+code span.va, code span.op, code span.ot { color: inherit; }
+code span.al, code span.er, code span.wa { color: light-dark(#ad1f17, #ff9c8a); font-weight: bold; }
+
+/* callouts: the kind in the title (not by colour alone), a rule of its
+   colour; collapse is a fold */
+.callout { margin: 1rem 0; padding: 0.5rem 1rem; border-left: 4px solid var(--kind); background: color-mix(in srgb, var(--kind) 6%, var(--bg)); border-radius: 0.2rem; }
+.callout-title { font-weight: bold; margin: 0.25rem 0; }
+.callout > :last-child { margin-bottom: 0.25rem; }
+.callout-note { --kind: var(--note); }
+.callout-tip { --kind: var(--tip); }
+.callout-warning { --kind: var(--warning); }
+.callout-important { --kind: var(--important); }
+.callout-caution { --kind: var(--caution); }
+/* the site's announcement, above the bar (Quarto's, as a warning): its
+   sign hidden from screen readers, the text says it */
+.announcement { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.4rem 1rem; border-bottom: 1px solid var(--warning); background: color-mix(in srgb, var(--warning) 12%, var(--bg)); }
+.announcement::before { content: "⚠" / ""; color: var(--warning); }
+.announcement > * { margin: 0; }
+
+/* a tabset (Quarto's .panel-tabset): its headings made tabs by the script;
+   without it, each panel under its heading */
+[role="tablist"] { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 1rem; border-bottom: 1px solid var(--line); }
+[role="tab"] { margin-bottom: -1px; padding: 0.3rem 0.8rem; color: var(--link); background: none; border: 1px solid transparent; border-radius: 0.3rem 0.3rem 0 0; }
+[role="tab"][aria-selected="true"] { color: var(--fg); background: var(--bg); border-color: var(--line) var(--line) var(--bg); font-weight: bold; }
+[role="tabpanel"] { padding-top: 0.5rem; }
+
+/* a program's colours (ANSI, a notebook's output), bright as the others;
+   black and white are the text's */
+.ansi-red { color: light-dark(#ad1f17, #ff9c8a); }
+.ansi-green { color: light-dark(#17631a, #a6dc7c); }
+.ansi-yellow { color: light-dark(#8a4b00, #f2b45a); }
+.ansi-blue { color: light-dark(#0a4fa8, #8cb8f5); }
+.ansi-magenta { color: light-dark(#7a2899, #dcb4ec); }
+.ansi-cyan { color: light-dark(#035f6b, #72cfe8); }
+.ansi-bold { font-weight: bold; }
+
+/* a margin note (Quarto's .column-margin), shown inline as an aside */
+.column-margin { margin: 0.75rem 0; padding: 0.25rem 0.75rem; border-left: 2px dashed var(--line); color: var(--muted); font-size: 0.9rem; }
+
+/* a mermaid diagram (drawn by the site's script, in mermaid's light
+   theme): on a light card in both modes, as is its text before */
+pre.mermaid { background: #fff; color: #1c1c1c; text-align: center; margin: 1rem 0; }
+
+/* figures, footnotes */
+figure { margin: 1rem 0; }
+figcaption { color: var(--muted); font-size: 0.9rem; }
+.footnotes { font-size: 0.9rem; }
+
+/* search (Pagefind's UI) and the post graph in this theme's colours */
+#search, .paragraphic, .paragraphic-local {
+  --pagefind-ui-primary: var(--link);
+  --pagefind-ui-text: var(--fg);
+  --pagefind-ui-background: var(--bg);
+  --pagefind-ui-border: var(--line);
+  --pagefind-ui-tag: var(--code-bg);
+  --pagefind-ui-font: var(--font-body);
+  --paragraphic-surface: var(--bg);
+  --paragraphic-ink: var(--fg);
+  --paragraphic-muted: var(--muted);
+  --paragraphic-border: var(--line);
+}
+
+@media print {
+  .bar, .side, .aside, .pager, .copy { display: none; }
+}

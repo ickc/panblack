@@ -1,43 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ickc.github.io/panblack/changelog.html</loc>
-    <lastmod>2026-12-10T01:59:02.671Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/developer/design.html</loc>
-    <lastmod>2026-12-10T01:59:02.671Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/developer/development.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/graph.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/guide/configuration.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/guide/markdown.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/guide/migration.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/guide/notebooks.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/guide/philosophy.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ickc.github.io/panblack/index.html</loc>
-    <lastmod>2026-12-10T01:59:02.673Z</lastmod>
-  </url>
-</urlset>
+<?xml version="1.0" encoding="utf-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<sitemap><loc>https://ickc.github.io/panblack/sitemap-undated.xml</loc></sitemap>
+</sitemapindex>

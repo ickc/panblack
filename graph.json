@@ -47,14 +47,12 @@
    ],
    "citations": [],
    "external": [
-    "https://github.com/ickc/parasite",
-    "https://github.com/ickc/quarto-template",
+    "https://github.com/ickc/parasite-rs",
     "https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta",
     "https://hackage.haskell.org/users/register-request"
    ],
    "sources": [
-    "url:https://github.com/ickc/parasite",
-    "url:https://github.com/ickc/quarto-template",
+    "url:https://github.com/ickc/parasite-rs",
     "url:https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta",
     "url:https://hackage.haskell.org/users/register-request"
    ]
