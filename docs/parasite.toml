@@ -6,7 +6,7 @@ title = "panblack"
 description = "A black-like formatter for pandoc users"
 url = "https://ickc.github.io/panblack/"
 lang = "en-US"
-theme = "para"
+theme = "ink"
 sitemap = true
 open-graph = true
 footer = "<p>© 2021–2026 Kolen Cheung · GPL-2.0-or-later</p>"
@@ -39,6 +39,8 @@ text = "Home"
 [[nav]]
 href = "graph.md"
 text = "Graph"
+icon = "graph"
+label = true
 [[nav]]
 text = "Guide"
 menu = [
@@ -60,6 +62,7 @@ text = "Changelog"
 [[nav]]
 href = "https://github.com/ickc/panblack"
 text = "GitHub"
+icon = "github"
 
 # every page a node, coloured by its top directory; graph.md is the graph's
 # page, para placing the viewer after its words
