@@ -10,6 +10,9 @@ platforms = ["linux-64", "osx-arm64", "osx-64"]
 graphviz = "*"
 # scripts/screenshot.sh: a plain static server over the last build.
 python = ">=3.12"
+# para's AVIF copies of the site's images (libavif, encoding with libaom)
+libavif = "*"
+aom = "*"
 
 [tasks]
 build-media = { cmd = "make", cwd = "docs/media/dot", description = "Render the diagrams: an SVG from each docs/media/dot/*.dot" }
