@@ -13,6 +13,10 @@
 -- files and untracked ones that aren't ignored (@.gitignore@,
 -- @.git/info/exclude@, the global excludes file). The excludes then apply on
 -- top. Without git, or outside a repository, the directory is walked.
+--
+-- A symbolic link met in a directory is skipped, to a file or a directory,
+-- as is a file git lists below one: files are written in place, and a link
+-- can point out of the repository. A link given as a path is followed.
 module Panblack.Discover
   ( Exclude
   , compileExclude
@@ -79,11 +83,13 @@ discover root paths exts exs = fmap (nubOrd . concat) . sequence <$> mapM one pa
     isDir <- doesDirectoryExist full
     if
       | isFile -> pure (Right [full])
-      | isDir -> Right <$> (gitFiles full >>= maybe (walk full) (filterM keep))
+      | isDir -> Right <$> (gitFiles full >>= maybe (walk full) (filterM (keep full)))
       | otherwise -> pure (Left (full <> ": no such file or directory"))
   -- git lists deleted files that are still in the index, and submodules.
-  keep f
-    | hasExt exts f && not (excludedOnTheWay exs (relParts f)) = doesFileExist f
+  keep dir f
+    | hasExt exts f && not (excludedOnTheWay exs (relParts f)) = do
+        exists <- doesFileExist f
+        if exists then not <$> linkBelow dir f else pure False
     | otherwise = pure False
   walk dir = do
     entries <- map (dir </>) . sort <$> listDirectory dir
@@ -93,10 +99,16 @@ discover root paths exts exs = fmap (nubOrd . concat) . sequence <$> mapM one pa
       let parts = relParts e
       if
         | excluded exs isDir parts -> pure []
-        | isDir -> if link then pure [] else walk e
+        | link -> pure []
+        | isDir -> walk e
         | hasExt exts e -> pure [e]
         | otherwise -> pure []
   relParts = splitDirectories . makeRelative (normalise root)
+
+-- | Whether a file below a directory, or any directory between the two, is a
+-- symbolic link.
+linkBelow :: FilePath -> FilePath -> IO Bool
+linkBelow dir f = or <$> mapM pathIsSymbolicLink (drop 1 (scanl (</>) dir (splitDirectories (makeRelative dir f))))
 
 -- | Whether a profile covers a file that may not have been discovered, such
 -- as one named on the command line or @--stdin-filename@. The root and the

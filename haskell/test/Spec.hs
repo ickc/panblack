@@ -11,7 +11,7 @@ import Data.Text.Encoding qualified as TE
 import Panblack.Cache
 import Panblack.Config
 import Panblack.Diff (unifiedDiff)
-import Panblack.Discover (compileExclude, excluded, relativeTo)
+import Panblack.Discover (compileExclude, discover, excluded, relativeTo)
 import Panblack.Guard
 import Panblack.Jupytext (pairedPaths, pairedWithMarkdown)
 import Panblack.Notebook
@@ -20,10 +20,12 @@ import Panblack.Normalize
 import Panblack.Raw
 import Panblack.Target.Html (htmlCheck)
 import Panblack.Target.Registry (targetByName)
-import System.Directory (getTemporaryDirectory)
+import System.Directory (canonicalizePath, createDirectoryIfMissing, createDirectoryLink, createFileLink, findExecutable, getTemporaryDirectory, removePathForcibly)
 import System.Environment (setEnv)
 import System.Exit (exitFailure)
-import System.FilePath (normalise, (</>))
+import System.Info (os)
+import System.FilePath (makeRelative, normalise, (</>))
+import System.Process (callProcess)
 import Text.Pandoc.Options (WrapOption (..), WriterOptions (..), def)
 import Text.Pandoc.Readers.Markdown (readMarkdown)
 import Text.Pandoc.Writers.Markdown (writeMarkdown)
@@ -236,6 +238,36 @@ main = do
 
   tmp <- getTemporaryDirectory
   setEnv "XDG_CACHE_HOME" (tmp </> "panblack-spec-cache")
+
+  -- A link in a listing isn't followed: files are written in place, and a
+  -- repository's link can point anywhere. One given as a path is.
+  unless isWindows $ do
+    let area = tmp </> "panblack-spec-links"
+    removePathForcibly area
+    mapM_ (createDirectoryIfMissing True . (area </>)) ["repo/sub", "elsewhere"]
+    top <- canonicalizePath area
+    let repo = top </> "repo"
+        found paths = fmap (map (makeRelative top)) <$> discover repo paths ["md"] []
+    mapM_ (\f -> B.writeFile (top </> f) "_a_\n") ["repo/a.md", "repo/sub/b.md", "elsewhere/c.md"]
+    createFileLink (top </> "elsewhere/c.md") (repo </> "link.md")
+    createFileLink (repo </> "a.md") (repo </> "sub/again.md")
+    createDirectoryLink (top </> "elsewhere") (repo </> "linked")
+    let listed = Right ["repo/a.md", "repo/sub/b.md"]
+    found ["."] >>= check "discover: links are skipped when walking" . (== listed)
+    found ["link.md"] >>= check "discover: a link given as a path is followed" . (== Right ["elsewhere/c.md"])
+    git <- findExecutable "git"
+    unless (null git) $ do
+      callProcess "git" ["-C", repo, "init", "-q"]
+      found ["."] >>= check "discover: links git lists are skipped, untracked" . (== listed)
+      callProcess "git" ["-C", repo, "add", "."]
+      found ["."] >>= check "discover: links git lists are skipped, tracked" . (== listed)
+      -- a directory that became a link after its files were tracked
+      removePathForcibly (repo </> "sub")
+      createDirectoryLink (top </> "elsewhere") (repo </> "sub")
+      B.writeFile (top </> "elsewhere/b.md") "_a_\n"
+      found ["."] >>= check "discover: a tracked file now below a link is skipped" . (== Right ["repo/a.md"])
+    removePathForcibly area
+
   let key = cacheKey "spec"
   c0 <- loadCache key
   saveCache c0 [("/a.md", Record (digest "a")), ("/b.md", Record (digest "b"))]
@@ -251,6 +283,7 @@ main = do
   n <- readIORef failures
   if n == 0 then putStrLn "all passed" else exitFailure
  where
+  isWindows = os == "mingw32"
   eq :: Either GuardFailure Formatted -> Either GuardFailure Formatted -> Bool
   eq (Right a) (Right b) = a == b
   eq _ _ = False

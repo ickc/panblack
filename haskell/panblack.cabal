@@ -92,6 +92,7 @@ test-suite spec
     , bytestring
     , directory
     , filepath
+    , process
 
 -- The small build for editors: stdin to stdout, markdown only (see
 -- docs/developer/design.md, "wasm builds").

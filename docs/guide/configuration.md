@@ -56,6 +56,7 @@ The config is `.panblack.yaml`, searched from the working directory upwards, sto
 # Which files
 
 - **In a git repository, git decides which files a listed directory has**: tracked files, and the untracked ones git doesn't ignore (by `.gitignore` files at any level, `.git/info/exclude` and the global excludes file). A tracked file is included even if a `.gitignore` matches it, as for git. Without git, or outside a repository, the directory is walked and only `excludes` apply.
+- **A symbolic link in a listed directory is skipped**, to a file or to a directory: panblack writes files in place, and a link can point out of the repository. To format what a link points to, list the link itself, or its target.
 - **`excludes`** are gitignore-style globs, applied on top of git's list, or while walking. A trailing `/` matches directories only, a pattern with another `/` is anchored at the config directory, any other pattern matches a name at any depth, and a wildcard matches a leading dot.
 - A file listed in `paths` itself is always included.
 - Input is read as pandoc's CLI reads it: a byte-order mark and carriage returns are removed, and tabs are expanded. So a CRLF file is rewritten with LF under the default `eol: native` on Unix; set `eol: crlf` to keep CRLF.
