@@ -104,7 +104,7 @@ cabal upload --token=... --documentation --publish dist-newstyle/panblack-X-docs
 
 # Docs
 
-This site is built by [para](https://github.com/ickc/parasite-rs) (`docs/parasite.toml`; Quarto, then the Python para.site, until December 2026), in `docs/`, on para's own theme, with Graphviz from pixi:
+This site is built by [para](https://github.com/ickc/parasite) (`docs/parasite.toml`; Quarto, then the Python para.site, until December 2026), in `docs/`, on para's own theme, with Graphviz from pixi:
 
 ```bash
 pixi run para-install  # once per machine: para into ~/.local/opt/para (again to update)
