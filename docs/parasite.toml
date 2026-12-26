@@ -37,11 +37,6 @@ css = ["site.css"]
 href = "index.md"
 text = "Home"
 [[nav]]
-href = "graph.md"
-text = "Graph"
-icon = "graph"
-label = true
-[[nav]]
 text = "Guide"
 menu = [
     { href = "guide/philosophy.md", text = "Core philosophy" },
